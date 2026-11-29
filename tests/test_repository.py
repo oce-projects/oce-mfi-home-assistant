@@ -48,6 +48,7 @@ ALLOWED_MATCHES = {
     "192.168.1.20": "factory default IP of mFi devices, official Quick Start Guides (docs/PROTOCOL.md)",
     "192.168.2.20": "setup-page address of every mFi Wi-Fi device in setup mode (own access point), measured on an mPower mini 2026-11-17 (docs/PROTOCOL.md)",
     "172.30.32.2": "Home Assistant Supervisor ingress address, developers.home-assistant.io (mfi-server/mfi_server/api.py)",
+    "00:27:22:00:00:01": "test fixture MAC address with colons in test_discovery_rule.py (not a real device)",
 }
 
 TEXT_SUFFIXES = {".md", ".yaml", ".yml", ".json", ".py", ".sh", ".txt", ".toml", ".cfg", ""}
