@@ -175,3 +175,26 @@ class UdpDiscovery:
             if info["mac"] is not None:
                 devices[info["mac"]] = info
         return list(devices.values())
+
+
+# Classification constants (same names as the 2.1.11 controller)
+IGNORE = "ignore"
+KNOWN = "known"
+PENDING = "pending"
+
+
+def classify(info, known_macs) -> str:
+    """Decide what to do with one discovered device, as the 2.1.11 controller does.
+
+    info is a dict from device_info(); known_macs is a set (or any container) of MACs already in the registry.
+    """
+    if not isinstance(info, dict):
+        return IGNORE
+    mac = info.get("mac")
+    if not isinstance(mac, str) or not re.fullmatch(r"[0-9a-f]{12}", mac):
+        return IGNORE
+    if mac in known_macs:
+        return KNOWN
+    if info.get("default") is False:
+        return IGNORE
+    return PENDING
