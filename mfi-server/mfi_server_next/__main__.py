@@ -15,6 +15,7 @@ import os
 import re
 import secrets
 import signal
+import socket
 import sqlite3
 import subprocess
 import sys
@@ -27,7 +28,7 @@ from types import SimpleNamespace
 
 from mfi_server_next import (
     alarms, auth, comet, compat_api, config, devices, events, firmware, inform, maps,
-    migrate, mqtt, page_api, rules, rules_import, sensors, stats, store, tasks, udp_discovery,
+    migrate, mqtt, page_api, rules, rules_import, sensors, stats, store, stun, tasks, udp_discovery,
 )
 
 logger = logging.getLogger(__name__)
@@ -200,6 +201,26 @@ def _discover(registry):
         registry.add(device["mac"], model=device["model"], ip=device["ip"])
     registry.save()
     logger.info("UDP discovery found %d devices", len(found))
+
+
+def _stun_worker(host, stop, sock_factory=None):
+    """Answer STUN Binding Requests on UDP 3478 until stop is set; a busy port is logged, never raised."""
+    factory = sock_factory or (lambda: socket.socket(socket.AF_INET, socket.SOCK_DGRAM))
+    try:
+        sock = factory()
+    except OSError as exc:
+        logger.warning("STUN port %d not available: %s", stun.STUN_PORT, exc)
+        return
+    try:
+        sock.bind((host, stun.STUN_PORT))
+    except OSError as exc:
+        logger.warning("STUN port %d not available: %s", stun.STUN_PORT, exc)
+        sock.close()
+        return
+    try:
+        stun.serve(sock, stop)
+    finally:
+        sock.close()
 
 
 def _guarded(name, target, *args):
@@ -495,6 +516,7 @@ def build_application(settings, *, discovery=True):
     ]
     if discovery:
         workers.append(("UDP discovery", lambda stop: _discover(registry)))
+        workers.append(("STUN", lambda stop: _stun_worker(host, stop)))
     return Application(servers, workers, closers)
 
 
