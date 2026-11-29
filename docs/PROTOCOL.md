@@ -110,6 +110,8 @@ Not used: `mca-cli`, `set-inform` (not found). Other SSH commands present: `/usr
 
 Authkey generation (OBSERVED): at adoption, 32 characters from `0123456789abcdef` with `java.util.Random`. This is **not cryptographic**. If an adopted device still uses the default key, a new key is made with `SecureRandom` and sent in the `mgmt_cfg` of a `setparam`.
 
+OBSERVED (recording 2026-11-20, web port 6443): the web page adopts a pending device with `POST /api/v1.0/cmd/devmgr`, form body `json={"mac":"<mac with colons>","cmd":"adopt"}`. The controller answers `{"data":[null],"meta":{}}`. The MAC is written with colons in this call.
+
 ## Controller responses
 
 OBSERVED (`DeviceManager`). One response per inform; the first matching row wins.
@@ -193,6 +195,13 @@ Upgrade message:
 ## Wake-up packet (UDP 3478)
 
 OBSERVED (`com.ubnt.net.E`, JSTUN library): the controller opens a UDP socket on `0.0.0.0:3478`. It answers STUN requests and sends a 20-byte "connection request" starting with bytes `0x88 0x88` to `connect_request_ip:connect_request_port` from the inform payload. The device then informs at once.
+
+OBSERVED (recording 2026-11-20, mPower mini P1E, firmware 2.1.11.1309):
+
+- About 50 s after adoption the device sends a classic STUN Binding Request (RFC 3489) to port 3478, then one about every 24 s.
+- Request, 28 bytes: type `0x0001`, length `0x0008`, a transaction ID of 16 zero bytes, one attribute CHANGE-REQUEST (`0x0003`, length 4, value 0).
+- Answer of the controller, 56 bytes: type `0x0101`, length `0x0024`, the same transaction ID, then MAPPED-ADDRESS (`0x0001`) with the IPv4 address and UDP port the request came from, SOURCE-ADDRESS (`0x0004`) and CHANGED-ADDRESS (`0x0005`), both `0.0.0.0:3478`. Each attribute value is 8 bytes: zero, family `0x01`, port, IPv4 address.
+- No packet starting with `0x88 0x88` was seen that evening (no command was sent from the web page). The wake-up format stays UNVERIFIED.
 
 ## Measurements
 
@@ -345,6 +354,13 @@ MEASURED 2026-11-17 (mPower mini, platform P1E, firmware 2.1.11.1309, just reset
 - The reply has 8 TLV fields, in this order: 2 (MAC+IPv4), 1 (MAC), 10 (uptime), 11 (hostname), 12 (platform "P1E"), 13 (ESSID, 10 bytes), 14 (1 byte, value 0x02), 3 (version string, 34 bytes, e.g. "MF.ar933x.v2.1.11.1309.150406.1423").
 - 13 = ESSID (the device access point name). 14 = a single byte (0x02); its meaning is UNVERIFIED.
 - Fields 21 (model), 22 (firmware) and 23 ("default" flag) do NOT arrive from this firmware. The server therefore derives the model from field 12 (platform) and the firmware from field 3 (version string), and leaves the "default" flag unknown.
+
+OBSERVED (recording 2026-11-20, same mPower mini, before and after adoption):
+
+- Without any query the device announces itself about every 10 s, to broadcast `255.255.255.255` and to multicast `233.89.188.1`, port 10001. Header: version 2, command 6.
+- Field order: 2, 1, 10, 11, 12, 13, 14, 3, 22 (`2.1.11.1309`), 21 (`P1E`), 23 ("default" flag, 1 before adoption), 24, 25, 26, 19 (MAC), 18 (a counter). The meaning of 24, 25 and 26 is UNVERIFIED.
+- So fields 21, 22 and 23 do arrive in the spontaneous announcement, while the reply to the query of 2026-11-17 did not have them.
+- A UniFi device on the same network announces version 1 with flag 23 = 0. The controller logs "managed by another AC sends discovery, ignore" for it: a device with the flag at 0 and an unknown MAC is ignored (docs/controller/device-lifecycle.md).
 
 ## Device states in the controller
 
