@@ -258,6 +258,56 @@ class TestHandleInform(unittest.TestCase):
         self.assertIsInstance(reply["_type"], str)
 
 
+class TestMacFormat(unittest.TestCase):
+    """normalize_mac strips colons and lowercases; invalid values return None."""
+
+    def test_normalize_mac(self):
+        self.assertEqual(inform.normalize_mac("00:27:22:00:00:01"), "002722000001")
+        self.assertEqual(inform.normalize_mac("002722000001"), "002722000001")
+        self.assertEqual(inform.normalize_mac("00:27:22:00:00:0G"), None)
+        self.assertEqual(inform.normalize_mac("0027220000011"), None)
+        self.assertIsNone(inform.normalize_mac(None))
+
+    def test_colon_mac_is_accepted(self):
+        registry = adopted_registry()
+        packet = build_packet(
+            bytes.fromhex(AUTHKEY),
+            {"mac": "00:27:22:00:00:01", "cfgversion": CFGVERSION},
+        )
+        status, _ = inform.build_inform_response(packet, registry)
+        self.assertEqual(status, 200)
+
+    def test_uppercase_mac_is_accepted(self):
+        registry = adopted_registry()
+        packet = build_packet(
+            bytes.fromhex(AUTHKEY),
+            {"mac": "00:27:22:00:00:01".upper(), "cfgversion": CFGVERSION},
+        )
+        status, _ = inform.build_inform_response(packet, registry)
+        self.assertEqual(status, 200)
+
+    def test_other_mac_with_colons_is_rejected(self):
+        registry = adopted_registry()
+        other_mac = ':'.join(f'{i:02x}' for i in (0x00, 0x27, 0x22, 0x00, 0x00, 0x02))
+        packet = build_packet(
+            bytes.fromhex(AUTHKEY),
+            {"mac": other_mac, "cfgversion": CFGVERSION},
+        )
+        status, _ = inform.build_inform_response(packet, registry)
+        self.assertEqual(status, 400)
+
+    def test_queued_command_reaches_colon_mac(self):
+        queue = tasks.TaskQueue()
+        queue.enqueue({"mac": MAC, "cmd": "mfi-output", "port": 1, "val": 1})
+        registry = adopted_registry()
+        packet = build_packet(
+            bytes.fromhex(AUTHKEY),
+            {"mac": "00:27:22:00:00:01", "cfgversion": CFGVERSION},
+        )
+        inform.build_inform_response(packet, registry, queue)
+        self.assertIsNone(queue.pop_for_mac(MAC))
+
+
 class TestHttpServer(unittest.TestCase):
     """make_server answers real POST /inform requests on 127.0.0.1."""
 

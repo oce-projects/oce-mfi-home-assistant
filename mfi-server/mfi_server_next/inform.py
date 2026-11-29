@@ -144,6 +144,16 @@ def encode_response(header: InformHeader, key: bytes, payload: dict) -> bytes:
     return head + cipher
 
 
+def normalize_mac(value) -> str | None:
+    """Return the MAC as 12 lowercase hex digits without colons, or None when value is not a MAC."""
+    if not isinstance(value, str):
+        return None
+    cleaned = value.replace(":", "").lower()
+    if devices.MAC_RE.fullmatch(cleaned) is None:
+        return None
+    return cleaned
+
+
 def _device_of(registry: devices.DeviceRegistry | None, mac) -> dict | None:
     """Return the record of mac, or None when there is no registry or the MAC is not valid."""
     if registry is None or not isinstance(mac, str):
@@ -201,8 +211,9 @@ def build_inform_response(raw: bytes, registry, tasks: task_queue.TaskQueue | No
     try:
         mac = parse_header(raw).mac.hex()
         header, payload, key = decode(raw, candidate_keys(_device_of(registry, mac)))
-        if payload.get("mac") != mac:
+        if normalize_mac(payload.get("mac")) != mac:
             raise InformError("payload mac differs from the header mac")
+        payload = {**payload, "mac": mac}
         # Only an inform decrypted with the device key is authenticated; the public factory key is not.
         reply = handle_inform(payload, registry, tasks, authenticated=key != FACTORY_KEY)
         if reply.get("_type") == "upgrade":
