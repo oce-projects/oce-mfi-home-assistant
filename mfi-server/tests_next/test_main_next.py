@@ -12,13 +12,14 @@ import logging
 import os
 import re
 import signal
+import socket
 import tempfile
 import threading
 import unittest
 from pathlib import Path
 
 from mfi_server_next import devices
-from mfi_server_next.__main__ import main, _settings, _parser, _Actions, _apply_log_level, _apply_supervisor_mqtt
+from mfi_server_next.__main__ import main, _settings, _parser, _Actions, _apply_log_level, _apply_supervisor_mqtt, _stun_worker
 
 LOOPBACK = "127.0.0.1"
 SERVERS = ("inform", "web", "compat")
@@ -367,6 +368,59 @@ class TestSupervisorMqtt(unittest.TestCase):
         text = "\n".join(caught.output)
         self.assertIn("broker.local", text)
         self.assertNotIn("SecretPw-42", text)
+
+
+class _FakeSocket:
+    """Fake socket that records bind/close and optionally raises OSError on bind."""
+
+    def __init__(self, bind_error=False):
+        self.bound = None
+        self.closed = False
+        self._bind_error = bind_error
+
+    def bind(self, address):
+        if self._bind_error:
+            raise OSError("in use")
+        self.bound = address
+
+    def close(self):
+        self.closed = True
+
+    def settimeout(self, value):
+        pass
+
+    def recvfrom(self, size):
+        raise socket.timeout()
+
+
+class TestStunWorker(unittest.TestCase):
+    """CA1-CA2: _stun_worker binds port 3478, closes on stop, warns on busy port."""
+
+    def test_binds_port_3478_and_closes(self):
+        stop = threading.Event()
+        stop.set()
+        fake = _FakeSocket()
+        _stun_worker("127.0.0.1", stop, sock_factory=lambda: fake)
+        self.assertEqual(fake.bound, ("127.0.0.1", 3478))
+        self.assertTrue(fake.closed)
+
+    def test_busy_port_warns_and_returns(self):
+        stop = threading.Event()
+        stop.set()
+        fake = _FakeSocket(bind_error=True)
+        with self.assertLogs("mfi_server_next.__main__", level="WARNING") as caught:
+            _stun_worker("127.0.0.1", stop, sock_factory=lambda: fake)
+        text = "\n".join(caught.output)
+        self.assertIn("STUN port 3478 not available", text)
+        self.assertTrue(fake.closed)
+
+    def test_socket_error_warns(self):
+        stop = threading.Event()
+        stop.set()
+        with self.assertLogs("mfi_server_next.__main__", level="WARNING") as caught:
+            _stun_worker("127.0.0.1", stop, sock_factory=lambda: (_ for _ in ()).throw(OSError("creation failed")))
+        text = "\n".join(caught.output)
+        self.assertIn("STUN port 3478 not available", text)
 
 
 if __name__ == "__main__":
