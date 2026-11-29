@@ -17,7 +17,7 @@ MODULE_NAMES = [
     "devices", "tasks", "firmware", "udp_discovery", "sensors", "serial",
     "rules", "events", "alarms", "stats", "auth", "page_api", "comet",
     "compat_api", "maps", "mqtt", "mqtt_discovery", "migrate", "rules_import",
-    "editor", "network_tools",
+    "editor", "network_tools", "stun",
 ]
 
 FUNCTIONS = {}
