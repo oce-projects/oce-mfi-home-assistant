@@ -2,6 +2,10 @@
 
 All notable changes to this repository. Each add-on has its own CHANGELOG.md.
 
+## 0.55.0 - 2026-11-30
+
+- mfi-server: il server ora risponde alle richieste STUN sulla porta UDP 3478, attivata insieme alla discovery UDP; se la porta è già occupata, viene registrato un warning invece di sollevare un'eccezione.
+
 ## 0.54.0 - 2026-11-30
 
 - mfi-server: aggiunge `udp_discovery.AnnouncementListener`, che ascolta passivamente gli annunci dei dispositivi sulla porta 10001 (broadcast e multicast 233.89.188.1), così i dispositivi vengono scoperti automaticamente quando si annunciano.
