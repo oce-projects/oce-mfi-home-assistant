@@ -18,7 +18,7 @@ import threading
 import unittest
 from pathlib import Path
 
-from mfi_server_next import devices
+from mfi_server_next import devices, inform_sink
 from mfi_server_next.__main__ import main, _settings, _parser, _Actions, _apply_log_level, _apply_supervisor_mqtt, _stun_worker, _track_device
 
 LOOPBACK = "127.0.0.1"
@@ -466,6 +466,29 @@ class TestStunWorker(unittest.TestCase):
             _stun_worker("127.0.0.1", stop, sock_factory=lambda: (_ for _ in ()).throw(OSError("creation failed")))
         text = "\n".join(caught.output)
         self.assertIn("STUN port 3478 not available", text)
+
+
+class TestInformSinkWiring(unittest.TestCase):
+    """CA1: build_application exposes an InformSink as app.inform_sink; it is usable after the servers stop."""
+
+    def test_app_exposes_inform_sink_and_it_accepts_an_inform(self):
+        with tempfile.TemporaryDirectory() as data_dir:
+            devices_file = Path(data_dir, "devices.json")
+            devices_file.write_text('[{"mac": "001122334455"}]', encoding="utf-8")
+            started = []
+
+            def on_ready(app):
+                started.append(app)
+                threading.Timer(0.2, os.kill, (os.getpid(), signal.SIGTERM)).start()
+
+            code = main(_argv(data_dir), on_ready=on_ready, discovery=False)
+
+            self.assertEqual(code, 0)
+            self.assertEqual(len(started), 1)
+            app = started[0]
+            self.assertIsInstance(app.inform_sink, inform_sink.InformSink)
+            self.assertEqual(app.inform_sink.latest("001122334455"), {})
+            app.inform_sink("001122334455", {"alarm": []})
 
 
 if __name__ == "__main__":
