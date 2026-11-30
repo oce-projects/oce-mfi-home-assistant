@@ -2,6 +2,10 @@
 
 All notable changes to this repository. Each add-on has its own CHANGELOG.md.
 
+## 0.53.0 - 2026-11-30
+
+- mfi-server: il nuovo modulo mpower_cfg genera il port_cfg dei dispositivi mPower (P1E, P3E) con sensorId deterministico, etichette personalizzate e stato dei relè, come osservato nel controller 2.1.11.
+
 ## 0.52.0 - 2026-11-30
 
 - Discovery: gli apparati UniFi adottati da un altro controller non entrano più nel registro.
