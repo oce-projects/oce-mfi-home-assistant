@@ -535,6 +535,33 @@ class TestOutputCommand(unittest.TestCase):
         self.assertEqual(cmd["cmd"], "mfi-output")
         self.assertNotIn("sId", cmd)
 
+    def test_set_output_of_the_application_queues_the_sensor_id(self):
+        with tempfile.TemporaryDirectory() as data_dir:
+            Path(data_dir, "devices.json").write_text(json.dumps([{
+                "mac": OUTPUT_MAC,
+                "x_authkey": OUTPUT_AUTHKEY,
+                "cfgversion": "0123456701234567",
+                "portversion": "7654321076543210",
+                "model": "P3E",
+            }]), encoding="utf-8")
+            queued = []
+
+            def on_ready(app):
+                app.set_output(OUTPUT_MAC, 2, 1)
+                queued.append(app.tasks.pop_for_mac(OUTPUT_MAC))
+                threading.Timer(0.2, os.kill, (os.getpid(), signal.SIGTERM)).start()
+
+            code = main(_argv(data_dir), on_ready=on_ready, discovery=False)
+
+            self.assertEqual(code, 0)
+            self.assertEqual(len(queued), 1)
+            cmd = queued[0]
+            self.assertEqual(cmd["cmd"], "mfi-output")
+            self.assertEqual(cmd["mac"], OUTPUT_MAC)
+            self.assertEqual(cmd["port"], 2)
+            self.assertEqual(cmd["val"], 1)
+            self.assertEqual(cmd["sId"], mpower_cfg.sensor_id(OUTPUT_MAC, 2))
+
 
 if __name__ == "__main__":
     unittest.main()
