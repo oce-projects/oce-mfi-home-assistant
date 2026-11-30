@@ -19,7 +19,7 @@ import unittest
 from pathlib import Path
 
 from mfi_server_next import devices
-from mfi_server_next.__main__ import main, _settings, _parser, _Actions, _apply_log_level, _apply_supervisor_mqtt, _stun_worker
+from mfi_server_next.__main__ import main, _settings, _parser, _Actions, _apply_log_level, _apply_supervisor_mqtt, _stun_worker, _track_device
 
 LOOPBACK = "127.0.0.1"
 SERVERS = ("inform", "web", "compat")
@@ -318,6 +318,51 @@ class TestAdoptAndRepoint(unittest.TestCase):
         self.assertIn(MAC, text)
         self.assertNotIn(authkey, text)
         self.assertNotIn("pw", text)
+
+
+class TestTrackDevice(unittest.TestCase):
+    """CA1-CA3: _track_device applies the controller rule to a discovered device."""
+
+    def setUp(self):
+        self.registry = devices.DeviceRegistry()
+
+    def test_other_controller_device_is_ignored(self):
+        info = {"mac": "002722000001", "ip": "192.0.2.75", "model": "UAL", "default": False}
+        kind = _track_device(self.registry, info)
+        self.assertEqual(kind, "ignore")
+        self.assertIsNone(self.registry.get("002722000001"))
+
+    def test_default_device_becomes_pending(self):
+        info = {"mac": "002722000001", "ip": "192.0.2.75", "model": "P1E", "default": True}
+        kind = _track_device(self.registry, info)
+        self.assertEqual(kind, "pending")
+        record = self.registry.get("002722000001")
+        self.assertIsNotNone(record)
+        self.assertEqual(record["model"], "P1E")
+        self.assertEqual(record["ip"], "192.0.2.75")
+        self.assertFalse(record["adopted"])
+
+    def test_unknown_flag_becomes_pending(self):
+        info = {"mac": "002722000001", "ip": "192.0.2.75", "model": "P1E", "default": None}
+        kind = _track_device(self.registry, info)
+        self.assertEqual(kind, "pending")
+
+    def test_adopted_device_is_known_and_kept(self):
+        self.registry.adopt(
+            "002722000001",
+            x_authkey="0123456789abcdef0123456789abcdef",
+            cfgversion="0123456701234567",
+            portversion="7654321076543210",
+            model="P1E",
+        )
+        info = {"mac": "002722000001", "ip": "192.0.2.75", "model": "P1E", "default": False}
+        kind = _track_device(self.registry, info)
+        self.assertEqual(kind, "known")
+        self.assertTrue(self.registry.get("002722000001")["adopted"])
+
+    def test_bad_info_is_ignored(self):
+        self.assertEqual(_track_device(self.registry, {"mac": None}), "ignore")
+        self.assertEqual(_track_device(self.registry, "x"), "ignore")
 
 
 class TestLogLevel(unittest.TestCase):
