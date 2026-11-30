@@ -2,6 +2,10 @@
 
 All notable changes to this repository. Each add-on has its own CHANGELOG.md.
 
+## 0.54.0 - 2026-11-30
+
+- mfi-server: aggiunge `udp_discovery.AnnouncementListener`, che ascolta passivamente gli annunci dei dispositivi sulla porta 10001 (broadcast e multicast 233.89.188.1), così i dispositivi vengono scoperti automaticamente quando si annunciano.
+
 ## 0.53.0 - 2026-11-30
 
 - mfi-server: il nuovo modulo mpower_cfg genera il port_cfg dei dispositivi mPower (P1E, P3E) con sensorId deterministico, etichette personalizzate e stato dei relè, come osservato nel controller 2.1.11.
