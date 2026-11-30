@@ -2,6 +2,10 @@
 
 All notable changes to this repository. Each add-on has its own CHANGELOG.md.
 
+## 0.50.0 - 2026-11-30
+
+- mfi-server: il modulo `stun` ha una funzione `serve(sock, stop)` che resta in ascolto su un socket UDP e risponde alle richieste STUN Binding Request usando `build_binding_response`, con timeout configurabile e logging degli errori.
+
 ## 0.49.1 - 2026-11-30
 
 - I dispositivi che inviano il MAC con i due punti (es. `24:a4:3c:00:00:01`) o in maiuscolo non vengono più rifiutati con 400.
