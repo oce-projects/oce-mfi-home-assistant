@@ -2,6 +2,10 @@
 
 All notable changes to this repository. Each add-on has its own CHANGELOG.md.
 
+## 0.59.1 - 2026-11-30
+
+- mfi-server: aggiunta la lettura interna delle misure dei dispositivi mPower raggruppate per presa; per ora non cambia nulla nell'uso del server.
+
 ## 0.59.0 - 2026-11-30
 
 - Un mPower adottato che si ripresenta con una configurazione diversa riceve ora anche la configurazione di gestione e quella delle porte, non più solo il numero di configurazione.
