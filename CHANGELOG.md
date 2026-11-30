@@ -2,6 +2,13 @@
 
 All notable changes to this repository. Each add-on has its own CHANGELOG.md.
 
+## 0.52.0 - 2026-11-30
+
+- Discovery: gli apparati UniFi adottati da un altro controller non entrano più nel registro.
+- Discovery: gli apparati con default True o sconosciuto entrano come pending con modello e IP.
+- Discovery: gli apparati già adottati restano adottati.
+- Discovery: ascolto passivo degli annunci UDP in background.
+
 ## 0.51.0 - 2026-11-30
 
 - `mfi-server/mfi_server_next/uptime.py`: a new `UptimeTracker` class that detects device reboots by comparing reported uptime values; invalid values are silently ignored and each MAC is tracked independently.
