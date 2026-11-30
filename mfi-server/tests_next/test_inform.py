@@ -346,6 +346,46 @@ class TestHttpServer(unittest.TestCase):
         self.assertEqual(body, b"")
 
 
+class TestOnInform(unittest.TestCase):
+    def test_called_with_mac_and_payload(self):
+        calls = []
+        packet = build_packet(bytes.fromhex(AUTHKEY), {"mac": MAC, "cfgversion": CFGVERSION, "uptime": 5})
+        status = inform.build_inform_response(packet, adopted_registry(), on_inform=lambda m, p: calls.append((m, p)))[0]
+        self.assertEqual(status, 200)
+        self.assertEqual(len(calls), 1)
+        self.assertEqual(calls[0][0], MAC)
+        self.assertEqual(calls[0][1]["uptime"], 5)
+
+    def test_colon_mac_is_normalized(self):
+        calls = []
+        packet = build_packet(bytes.fromhex(AUTHKEY), {"mac": "00:27:22:00:00:01", "cfgversion": CFGVERSION})
+        inform.build_inform_response(packet, adopted_registry(), on_inform=lambda m, p: calls.append((m, p)))
+        self.assertEqual(calls[0][0], MAC)
+        self.assertEqual(calls[0][1]["mac"], MAC)
+
+    def test_factory_key_is_not_passed(self):
+        calls = []
+        packet = build_packet(inform.FACTORY_KEY, {"mac": MAC, "default": True})
+        inform.build_inform_response(packet, devices.DeviceRegistry(), on_inform=lambda m, p: calls.append((m, p)))
+        self.assertEqual(calls, [])
+
+    def test_rejected_packet_is_not_passed(self):
+        calls = []
+        packet = build_packet(bytes.fromhex(AUTHKEY), {"mac": "002722000002"})
+        status = inform.build_inform_response(packet, adopted_registry(), on_inform=lambda m, p: calls.append((m, p)))[0]
+        self.assertEqual(status, 400)
+        self.assertEqual(calls, [])
+
+    def test_handler_error_keeps_the_answer(self):
+        def boom(mac, payload):
+            raise RuntimeError("boom")
+
+        packet = build_packet(bytes.fromhex(AUTHKEY), {"mac": MAC, "cfgversion": CFGVERSION})
+        with self.assertLogs("mfi_server_next.inform", "WARNING"):
+            status = inform.build_inform_response(packet, adopted_registry(), on_inform=boom)[0]
+        self.assertEqual(status, 200)
+
+
 class TestFullSetparam(unittest.TestCase):
     """An adopted mPower with another cfgversion gets setparam with mgmt_cfg and port_cfg."""
 

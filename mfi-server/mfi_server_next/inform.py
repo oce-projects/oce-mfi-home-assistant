@@ -224,7 +224,7 @@ def handle_inform(payload=None, registry=None, tasks: task_queue.TaskQueue | Non
     return _noop()
 
 
-def build_inform_response(raw: bytes, registry, tasks: task_queue.TaskQueue | None = None, *, host="mfi-server", port=INFORM_PORT, uptime_tracker=None) -> tuple[int, bytes]:
+def build_inform_response(raw: bytes, registry, tasks: task_queue.TaskQueue | None = None, *, host="mfi-server", port=INFORM_PORT, uptime_tracker=None, on_inform=None) -> tuple[int, bytes]:
     """Decrypt one inform packet and return (status, body) for the HTTP answer.
 
     A packet that cannot be decrypted, or whose payload MAC differs from the header MAC,
@@ -238,7 +238,13 @@ def build_inform_response(raw: bytes, registry, tasks: task_queue.TaskQueue | No
             raise InformError("payload mac differs from the header mac")
         payload = {**payload, "mac": mac}
         # Only an inform decrypted with the device key is authenticated; the public factory key is not.
-        reply = handle_inform(payload, registry, tasks, authenticated=key != FACTORY_KEY, uptime_tracker=uptime_tracker)
+        authenticated = key != FACTORY_KEY
+        if authenticated and on_inform is not None:
+            try:
+                on_inform(mac, payload)
+            except Exception as exc:  # a failing consumer must not break the answer to the device
+                logger.warning("inform handler failed: %s", type(exc).__name__)
+        reply = handle_inform(payload, registry, tasks, authenticated=authenticated, uptime_tracker=uptime_tracker)
         if reply.get("_type") == "upgrade":
             upgrade = firmware.build_upgrade(payload.get("model"), host=host, port=port)
             if upgrade is not None:
@@ -257,7 +263,7 @@ def build_inform_response(raw: bytes, registry, tasks: task_queue.TaskQueue | No
         return 500, b""
 
 
-def make_server(registry, tasks: task_queue.TaskQueue | None = None, host="127.0.0.1", port=0) -> http.server.ThreadingHTTPServer:
+def make_server(registry, tasks: task_queue.TaskQueue | None = None, host="127.0.0.1", port=0, *, on_inform=None) -> http.server.ThreadingHTTPServer:
     """Return a server that is not started yet; it answers POST /inform through build_inform_response."""
     tracker = uptime.UptimeTracker()
 
@@ -278,7 +284,7 @@ def make_server(registry, tasks: task_queue.TaskQueue | None = None, host="127.0
             if length > MAX_REQUEST_BYTES:
                 self.send_error(413)
                 return
-            status, body = build_inform_response(self.rfile.read(length), registry, tasks, uptime_tracker=tracker)
+            status, body = build_inform_response(self.rfile.read(length), registry, tasks, uptime_tracker=tracker, on_inform=on_inform)
             self.send_response(status)
             self.send_header("Content-Type", RESPONSE_CONTENT_TYPE)
             self.send_header("Content-Length", str(len(body)))
