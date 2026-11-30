@@ -2,6 +2,11 @@
 
 All notable changes to this repository. Each add-on has its own CHANGELOG.md.
 
+## 0.56.0 - 2026-11-30
+
+- `mfi-server/mfi_server_next/udp_discovery.py`: è stata aggiunta la funzione `classify()` con le costanti `IGNORE`, `KNOWN` e `PENDING` che replicano il comportamento del controller 2.1.11 (un dispositivo con default False e MAC sconosciuto viene ignorato, uno già nel registro è noto, uno con default True o campo assente è in attesa).
+- `mfi-server/tests_next/test_discovery_rule.py`: nuovi test per verificare che `classify()` segua la logica del controller originale, incluso il rifiuto di MAC con i due punti o non presenti.
+
 ## 0.55.0 - 2026-11-30
 
 - mfi-server: il server ora risponde alle richieste STUN sulla porta UDP 3478, attivata insieme alla discovery UDP; se la porta è già occupata, viene registrato un warning invece di sollevare un'eccezione.
