@@ -2,6 +2,10 @@
 
 All notable changes to this repository. Each add-on has its own CHANGELOG.md.
 
+## 0.49.0 - 2026-11-30
+
+- mfi-server: il nuovo modulo `mfi-server/mfi_server_next/stun.py` espone `build_binding_response(request, addr)` che genera una risposta STUN Binding Response (RFC 3489) per il dispositivo; il transaction ID della richiesta viene copiato nella risposta e input non validi restituiscono `None` senza eccezioni.
+
 ## 0.48.0 - 2026-11-29
 
 - mfi-server 1.1.0: STUN answer on UDP 3478, passive discovery on UDP 10001 and the controller rule for devices of another controller.
