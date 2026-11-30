@@ -19,7 +19,8 @@ import unittest
 from pathlib import Path
 
 from mfi_server_next import devices, inform_sink
-from mfi_server_next.__main__ import main, _settings, _parser, _Actions, _apply_log_level, _apply_supervisor_mqtt, _stun_worker, _track_device
+from mfi_server_next import mpower_cfg
+from mfi_server_next.__main__ import main, _settings, _parser, _Actions, _apply_log_level, _apply_supervisor_mqtt, _stun_worker, _track_device, _output_command
 
 LOOPBACK = "127.0.0.1"
 SERVERS = ("inform", "web", "compat")
@@ -489,6 +490,77 @@ class TestInformSinkWiring(unittest.TestCase):
             self.assertIsInstance(app.inform_sink, inform_sink.InformSink)
             self.assertEqual(app.inform_sink.latest("001122334455"), {})
             app.inform_sink("001122334455", {"alarm": []})
+
+
+OUTPUT_MAC = "002722000001"
+OTHER_MODEL_MAC = "002722000002"
+UNKNOWN_MAC = "002722000009"
+OUTPUT_AUTHKEY = "0123456789abcdef0123456789abcdef"
+
+
+class TestOutputCommand(unittest.TestCase):
+    """CA1-CA2: the mfi-output command of an mPower outlet carries its sensor id; other or unknown devices do not."""
+
+    def setUp(self):
+        self.registry = devices.DeviceRegistry()
+        self.registry.adopt(
+            OUTPUT_MAC,
+            x_authkey=OUTPUT_AUTHKEY,
+            cfgversion="0123456701234567",
+            portversion="7654321076543210",
+            model="P3E",
+        )
+
+    def test_mpower_command_has_sensor_id(self):
+        cmd = _output_command(self.registry, OUTPUT_MAC, 2, 1)
+        self.assertEqual(cmd["cmd"], "mfi-output")
+        self.assertEqual(cmd["port"], 2)
+        self.assertEqual(cmd["val"], 1)
+        self.assertEqual(cmd["sId"], mpower_cfg.sensor_id(OUTPUT_MAC, 2))
+
+    def test_other_model_has_no_sensor_id(self):
+        self.registry.adopt(
+            OTHER_MODEL_MAC,
+            x_authkey=OUTPUT_AUTHKEY,
+            cfgversion="0123456701234567",
+            portversion="7654321076543210",
+            model="M2M",
+        )
+        cmd = _output_command(self.registry, OTHER_MODEL_MAC, 2, 1)
+        self.assertEqual(cmd["cmd"], "mfi-output")
+        self.assertNotIn("sId", cmd)
+
+    def test_unknown_device_has_no_sensor_id(self):
+        cmd = _output_command(self.registry, UNKNOWN_MAC, 2, 1)
+        self.assertEqual(cmd["cmd"], "mfi-output")
+        self.assertNotIn("sId", cmd)
+
+    def test_set_output_of_the_application_queues_the_sensor_id(self):
+        with tempfile.TemporaryDirectory() as data_dir:
+            Path(data_dir, "devices.json").write_text(json.dumps([{
+                "mac": OUTPUT_MAC,
+                "x_authkey": OUTPUT_AUTHKEY,
+                "cfgversion": "0123456701234567",
+                "portversion": "7654321076543210",
+                "model": "P3E",
+            }]), encoding="utf-8")
+            queued = []
+
+            def on_ready(app):
+                app.set_output(OUTPUT_MAC, 2, 1)
+                queued.append(app.tasks.pop_for_mac(OUTPUT_MAC))
+                threading.Timer(0.2, os.kill, (os.getpid(), signal.SIGTERM)).start()
+
+            code = main(_argv(data_dir), on_ready=on_ready, discovery=False)
+
+            self.assertEqual(code, 0)
+            self.assertEqual(len(queued), 1)
+            cmd = queued[0]
+            self.assertEqual(cmd["cmd"], "mfi-output")
+            self.assertEqual(cmd["mac"], OUTPUT_MAC)
+            self.assertEqual(cmd["port"], 2)
+            self.assertEqual(cmd["val"], 1)
+            self.assertEqual(cmd["sId"], mpower_cfg.sensor_id(OUTPUT_MAC, 2))
 
 
 if __name__ == "__main__":

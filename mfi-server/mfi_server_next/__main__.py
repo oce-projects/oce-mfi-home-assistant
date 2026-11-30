@@ -28,7 +28,7 @@ from types import SimpleNamespace
 
 from mfi_server_next import (
     alarms, auth, comet, compat_api, config, devices, events, firmware, inform, inform_sink, maps,
-    migrate, mqtt, page_api, rules, rules_import, sensors, stats, store, stun, tasks, udp_discovery,
+    migrate, mpower_cfg, mqtt, page_api, rules, rules_import, sensors, stats, store, stun, tasks, udp_discovery,
 )
 
 logger = logging.getLogger(__name__)
@@ -257,6 +257,16 @@ def _close_all(closers):
             logger.error("close failed: %s", type(exc).__name__)
 
 
+def _output_command(registry, mac, port, value):
+    """The mfi-output command of one port; an mPower outlet also carries the sensor id sent in its port_cfg."""
+    extra = {}
+    record = registry.get(mac)
+    model = record.get("model") if record else None
+    if isinstance(model, str) and model in sensors.MPOWER_OUTLETS:
+        extra["sId"] = mpower_cfg.sensor_id(mac, port)
+    return tasks.build_output_command(mac, port, value, **extra)
+
+
 class _Actions:
     """Device actions of the web page. Each one enqueues a command or refuses with the reason."""
 
@@ -470,7 +480,7 @@ def build_application(settings, *, discovery=True):
         sink = inform_sink.InformSink(registry, aggregator, output_state)
 
         def set_output(mac, port, value):
-            queue.enqueue(tasks.build_output_command(mac, port, value))
+            queue.enqueue(_output_command(registry, mac, port, value))
             output_state[f"switch.mfi_{mac}_{port}"] = "on" if value == 1 else "off"
 
         def resolve(entity_id):
@@ -539,6 +549,8 @@ def build_application(settings, *, discovery=True):
         workers.append(("STUN", lambda stop: _stun_worker(host, stop)))
     application = Application(servers, workers, closers)
     application.inform_sink = sink
+    application.set_output = set_output
+    application.tasks = queue
     return application
 
 
