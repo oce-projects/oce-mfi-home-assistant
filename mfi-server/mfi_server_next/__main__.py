@@ -190,6 +190,24 @@ def _tick_loop(engine, stop):
             logger.error("automation tick failed: %s", type(exc).__name__)
 
 
+def _track_device(registry, info):
+    """Apply the controller rule to one discovered device; a new pending device is added and saved. Returns the class."""
+    mac = info.get("mac") if isinstance(info, dict) else None
+    known = set()
+    if isinstance(mac, str):
+        try:
+            if registry.get(mac) is not None:
+                known.add(mac)
+        except ValueError:
+            pass
+    kind = udp_discovery.classify(info, known)
+    if kind == udp_discovery.PENDING:
+        registry.add(mac, model=info.get("model"), ip=info.get("ip"))
+        registry.save()
+        logger.info("new device %s found by discovery", mac)
+    return kind
+
+
 def _discover(registry):
     """One best-effort UDP scan: the devices that answer are added as pending and saved."""
     try:
@@ -198,8 +216,7 @@ def _discover(registry):
         logger.warning("UDP discovery scan failed: %s", type(exc).__name__)
         return
     for device in found:
-        registry.add(device["mac"], model=device["model"], ip=device["ip"])
-    registry.save()
+        _track_device(registry, device)
     logger.info("UDP discovery found %d devices", len(found))
 
 
@@ -516,6 +533,8 @@ def build_application(settings, *, discovery=True):
     ]
     if discovery:
         workers.append(("UDP discovery", lambda stop: _discover(registry)))
+        listener = udp_discovery.AnnouncementListener(lambda info: _track_device(registry, info))
+        workers.append(("discovery listener", lambda stop: listener.run(stop)))
         workers.append(("STUN", lambda stop: _stun_worker(host, stop)))
     return Application(servers, workers, closers)
 
