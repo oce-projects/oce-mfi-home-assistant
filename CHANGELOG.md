@@ -2,6 +2,12 @@
 
 All notable changes to this repository. Each add-on has its own CHANGELOG.md.
 
+## 0.58.0 - 2026-11-30
+
+- `mfi-server/mfi_server_next/inform_sink.py`: nuovo modulo che, per ogni inform valido di un dispositivo con modello riconosciuto, aggiorna i valori più recenti delle prese, le statistiche e lo stato acceso/spento delle prese (`switch.mfi_<mac>_<presa>`).
+- Una lettura che il database o le statistiche non accettano viene segnalata nel log con un warning, senza interrompere l'elaborazione dell'inform.
+- Il modulo non è ancora collegato al server in esecuzione: per ora il comportamento del server non cambia.
+
 ## 0.57.1 - 2026-11-30
 
 - CHANGELOG: the example MAC address in the 0.49.1 entry is now the documented test fixture address, so the private data scan is green again.
