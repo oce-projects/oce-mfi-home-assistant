@@ -13,7 +13,7 @@ import threading
 import unittest
 import zlib
 
-from mfi_server_next import crypto, devices, firmware, inform, mpower_cfg, tasks
+from mfi_server_next import crypto, devices, firmware, inform, mpower_cfg, tasks, uptime
 
 TNBU_MAGIC = 1414414933
 HEADER_FORMAT = ">II6sH16sII"
@@ -379,3 +379,45 @@ class TestFullSetparam(unittest.TestCase):
         reply = self.reply({"mac": MAC, "cfgversion": OTHER_CFGVERSION, "inform_url": self.INFORM_URL}, model="M2M")
         self.assertEqual(reply["_type"], "setparam")
         self.assertNotIn("port_cfg", reply)
+
+
+class TestRebootResend(unittest.TestCase):
+    """An adopted mPower whose reported uptime drops gets port_cfg again."""
+
+    def setUp(self):
+        self.registry = devices.DeviceRegistry()
+        self.registry.adopt(MAC, x_authkey=AUTHKEY, cfgversion=CFGVERSION, portversion=PORTVERSION, model="P1E")
+        self.tracker = uptime.UptimeTracker()
+
+    def payload(self, uptime_value):
+        return {"mac": MAC, "cfgversion": CFGVERSION, "uptime": uptime_value}
+
+    def test_lower_uptime_resends_port_cfg(self):
+        reply = inform.handle_inform(self.payload(723511), self.registry, uptime_tracker=self.tracker)
+        self.assertEqual(reply["_type"], "noop")
+        reply = inform.handle_inform(self.payload(74), self.registry, uptime_tracker=self.tracker)
+        self.assertEqual(reply["_type"], "setparam")
+        self.assertIn("vpower.1.rep_output=1", reply["port_cfg"])
+        reply = inform.handle_inform(self.payload(89), self.registry, uptime_tracker=self.tracker)
+        self.assertEqual(reply["_type"], "noop")
+
+    def test_unauthenticated_inform_does_not_trigger(self):
+        for uptime_value in (723511, 74, 89):
+            reply = inform.handle_inform(
+                self.payload(uptime_value), self.registry, uptime_tracker=self.tracker, authenticated=False
+            )
+            self.assertNotEqual(reply["_type"], "setparam")
+
+    def test_without_tracker_nothing_changes(self):
+        self.assertEqual(inform.handle_inform(self.payload(723511), self.registry)["_type"], "noop")
+        self.assertEqual(inform.handle_inform(self.payload(74), self.registry)["_type"], "noop")
+
+    def test_build_inform_response_passes_the_tracker(self):
+        first = build_packet(bytes.fromhex(AUTHKEY), self.payload(500))
+        second = build_packet(bytes.fromhex(AUTHKEY), self.payload(10))
+        status, _ = inform.build_inform_response(first, self.registry, uptime_tracker=self.tracker)
+        self.assertEqual(status, 200)
+        status, body = inform.build_inform_response(second, self.registry, uptime_tracker=self.tracker)
+        self.assertEqual(status, 200)
+        _, reply, _ = inform.decode(body, [bytes.fromhex(AUTHKEY)])
+        self.assertEqual(reply["_type"], "setparam")

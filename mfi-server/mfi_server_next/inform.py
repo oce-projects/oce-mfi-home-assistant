@@ -17,7 +17,7 @@ import time
 import zlib
 from typing import NamedTuple
 
-from mfi_server_next import crypto, devices, firmware, mpower_cfg, sensors, tasks as task_queue
+from mfi_server_next import crypto, devices, firmware, mpower_cfg, sensors, uptime, tasks as task_queue
 
 logger = logging.getLogger(__name__)
 
@@ -187,7 +187,7 @@ def _full_setparam(device: dict, payload: dict) -> dict:
     return task_queue.build_setparam(device.get("cfgversion"), **extra)
 
 
-def handle_inform(payload=None, registry=None, tasks: task_queue.TaskQueue | None = None, *, authenticated: bool = True) -> dict:
+def handle_inform(payload=None, registry=None, tasks: task_queue.TaskQueue | None = None, *, authenticated: bool = True, uptime_tracker=None) -> dict:
     """Choose the answer to one inform payload. Always returns a dict whose "_type" is a str.
 
     Rules in the order of docs/PROTOCOL.md, "Controller responses": a payload that is not an
@@ -201,6 +201,9 @@ def handle_inform(payload=None, registry=None, tasks: task_queue.TaskQueue | Non
     adopted = bool(device and device.get("adopted"))
     if not adopted and payload.get("default") is not True:
         return {"_type": "setdefault"}
+    # Only an inform decrypted with the device key may reset the reboot tracking (see build_inform_response).
+    rebooted = bool(adopted and authenticated and uptime_tracker is not None
+                    and uptime_tracker.rebooted(mac, payload.get("uptime")))
     if adopted and device.get("auto_upgrade"):
         upgrade = firmware.build_upgrade(payload.get("model"))
         # UNVERIFIED (needs device test R-UPDATE): the version is compared as a plain string with
@@ -208,6 +211,9 @@ def handle_inform(payload=None, registry=None, tasks: task_queue.TaskQueue | Non
         if upgrade is not None and payload.get("version") != firmware.FIRMWARE_VERSION:
             return upgrade
     if adopted and payload.get("cfgversion") != device.get("cfgversion"):
+        return _full_setparam(device, payload)
+    if rebooted:
+        logger.info("device %s restarted, sending port_cfg again", mac)
         return _full_setparam(device, payload)
     # A forged inform decrypted only with the public factory key must not drain the command queue.
     if adopted and authenticated and tasks is not None:
@@ -218,7 +224,7 @@ def handle_inform(payload=None, registry=None, tasks: task_queue.TaskQueue | Non
     return _noop()
 
 
-def build_inform_response(raw: bytes, registry, tasks: task_queue.TaskQueue | None = None, *, host="mfi-server", port=INFORM_PORT) -> tuple[int, bytes]:
+def build_inform_response(raw: bytes, registry, tasks: task_queue.TaskQueue | None = None, *, host="mfi-server", port=INFORM_PORT, uptime_tracker=None) -> tuple[int, bytes]:
     """Decrypt one inform packet and return (status, body) for the HTTP answer.
 
     A packet that cannot be decrypted, or whose payload MAC differs from the header MAC,
@@ -232,7 +238,7 @@ def build_inform_response(raw: bytes, registry, tasks: task_queue.TaskQueue | No
             raise InformError("payload mac differs from the header mac")
         payload = {**payload, "mac": mac}
         # Only an inform decrypted with the device key is authenticated; the public factory key is not.
-        reply = handle_inform(payload, registry, tasks, authenticated=key != FACTORY_KEY)
+        reply = handle_inform(payload, registry, tasks, authenticated=key != FACTORY_KEY, uptime_tracker=uptime_tracker)
         if reply.get("_type") == "upgrade":
             upgrade = firmware.build_upgrade(payload.get("model"), host=host, port=port)
             if upgrade is not None:
@@ -253,6 +259,7 @@ def build_inform_response(raw: bytes, registry, tasks: task_queue.TaskQueue | No
 
 def make_server(registry, tasks: task_queue.TaskQueue | None = None, host="127.0.0.1", port=0) -> http.server.ThreadingHTTPServer:
     """Return a server that is not started yet; it answers POST /inform through build_inform_response."""
+    tracker = uptime.UptimeTracker()
 
     class InformHandler(http.server.BaseHTTPRequestHandler):
         server_version = "mfi-server"
@@ -271,7 +278,7 @@ def make_server(registry, tasks: task_queue.TaskQueue | None = None, host="127.0
             if length > MAX_REQUEST_BYTES:
                 self.send_error(413)
                 return
-            status, body = build_inform_response(self.rfile.read(length), registry, tasks)
+            status, body = build_inform_response(self.rfile.read(length), registry, tasks, uptime_tracker=tracker)
             self.send_response(status)
             self.send_header("Content-Type", RESPONSE_CONTENT_TYPE)
             self.send_header("Content-Length", str(len(body)))
