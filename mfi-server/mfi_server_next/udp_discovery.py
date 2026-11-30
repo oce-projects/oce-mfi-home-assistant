@@ -6,6 +6,7 @@ docs/PROTOCOL.md (Discovery). Standard library only.
 """
 from __future__ import annotations
 
+import logging
 import math
 import re
 import socket
@@ -198,3 +199,57 @@ def classify(info, known_macs) -> str:
     if info.get("default") is False:
         return IGNORE
     return PENDING
+
+
+logger = logging.getLogger(__name__)
+
+
+class AnnouncementListener:
+    """Listens for the announcements devices send on their own and passes each device to on_device."""
+
+    def __init__(self, on_device, port=DISCOVERY_PORT, sock_factory=None) -> None:
+        self._on_device = on_device
+        self._port = port
+        self._sock_factory = sock_factory or _udp_socket
+
+    def run(self, stop) -> None:
+        sock = None
+        try:
+            sock = self._sock_factory()
+            sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+            sock.bind(("", self._port))
+        except OSError as exc:
+            logger.warning("discovery listener: port %d not available: %s", self._port, exc)
+            if sock is not None:
+                sock.close()
+            return
+        try:
+            try:
+                sock.setsockopt(socket.IPPROTO_IP, socket.IP_ADD_MEMBERSHIP,
+                                socket.inet_aton(MULTICAST_ADDRESS) + socket.inet_aton("0.0.0.0"))
+            except OSError as exc:
+                logger.warning("discovery listener: multicast join failed: %s", exc)
+            sock.settimeout(SOCKET_TIMEOUT_S)
+            while not stop.is_set():
+                try:
+                    data, addr = sock.recvfrom(RECV_SIZE)
+                except socket.timeout:
+                    continue
+                except OSError as exc:
+                    logger.warning("discovery listener stopped: %s", type(exc).__name__)
+                    break
+                try:
+                    info = device_info(parse_reply(data)["fields"])
+                except ValueError:
+                    continue
+                if info["mac"] is None:
+                    continue
+                if info["ip"] is None:
+                    info["ip"] = addr[0]
+                try:
+                    self._on_device(info)
+                except Exception as exc:
+                    logger.warning("discovery listener: handler failed: %s", type(exc).__name__)
+        finally:
+            if sock is not None:
+                sock.close()
