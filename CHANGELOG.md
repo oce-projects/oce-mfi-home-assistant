@@ -2,6 +2,10 @@
 
 All notable changes to this repository. Each add-on has its own CHANGELOG.md.
 
+## 0.60.0 - 2026-11-30
+
+- mfi-server 1.2.0: mPower outlets are configured and measured as with the 2.1.11 controller (full setparam, resend after a restart, measurements to MQTT and statistics).
+
 ## 0.59.1 - 2026-11-30
 
 - mfi-server: aggiunta la lettura interna delle misure dei dispositivi mPower raggruppate per presa; per ora non cambia nulla nell'uso del server.
