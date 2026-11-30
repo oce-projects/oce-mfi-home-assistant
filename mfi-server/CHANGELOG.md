@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.2.0 - 2026-11-29
+
+- Informs whose payload writes the MAC with colons or in upper case are accepted; before they were refused with HTTP 400.
+- When the configuration version differs, the setparam now carries the mgmt_cfg and, for mPower power strips, the port_cfg that the 2.1.11 controller sends: for each outlet `port.N.model`, `label` and `sensorId`, then `vpower.K.relay`, `lock`, `rep_*=1` and the `*_tag` lines (seen in the controller log of 2026-11-29). The device reports power, energy, voltage, current and power factor only with `rep_*=1`.
+- After a device restart (the inform reports a lower uptime) the port_cfg is sent again, as the original controller does.
+- The measurements of each inform reach the MQTT entities of Home Assistant, the statistics and the automation states.
+- The mfi-output command of an mPower outlet carries the sensor id (`sId`) of that outlet.
+
 ## 1.1.0 - 2026-11-29
 
 - The server answers the STUN Binding Requests that adopted devices send to UDP port 3478, as the 2.1.11 controller does (seen in a recording of 2026-11-20). If port 3478 is busy (for example the original controller runs on the same host) the log shows a warning and the rest of the server keeps working.
