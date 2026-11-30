@@ -17,7 +17,7 @@ import time
 import zlib
 from typing import NamedTuple
 
-from mfi_server_next import crypto, devices, firmware, tasks as task_queue
+from mfi_server_next import crypto, devices, firmware, mpower_cfg, sensors, tasks as task_queue
 
 logger = logging.getLogger(__name__)
 
@@ -170,6 +170,23 @@ def _noop() -> dict:
     return {"_type": "noop", "interval": NOOP_INTERVAL_S}
 
 
+def _full_setparam(device: dict, payload: dict) -> dict:
+    """setparam with cfgversion, mgmt_cfg (when the inform URL is known) and the port_cfg of an mPower."""
+    extra = {}
+    url = payload.get("inform_url")
+    if isinstance(url, str) and mpower_cfg.INFORM_URL_RE.fullmatch(url):
+        versions = [value if isinstance(value, str) and mpower_cfg.VERSION_RE.fullmatch(value) else None
+                    for value in (device.get("cfgversion"), device.get("portversion"))]
+        extra["mgmt_cfg"] = mpower_cfg.build_mgmt_cfg(versions[0], versions[1], url)
+    model = device.get("model")
+    if isinstance(model, str) and model in sensors.MPOWER_OUTLETS:
+        try:
+            extra["port_cfg"] = mpower_cfg.build_port_cfg(payload.get("mac"), model)
+        except ValueError as exc:
+            logger.warning("port_cfg not sent: %s", exc)
+    return task_queue.build_setparam(device.get("cfgversion"), **extra)
+
+
 def handle_inform(payload=None, registry=None, tasks: task_queue.TaskQueue | None = None, *, authenticated: bool = True) -> dict:
     """Choose the answer to one inform payload. Always returns a dict whose "_type" is a str.
 
@@ -191,7 +208,7 @@ def handle_inform(payload=None, registry=None, tasks: task_queue.TaskQueue | Non
         if upgrade is not None and payload.get("version") != firmware.FIRMWARE_VERSION:
             return upgrade
     if adopted and payload.get("cfgversion") != device.get("cfgversion"):
-        return {"_type": "setparam", "cfgversion": device.get("cfgversion")}
+        return _full_setparam(device, payload)
     # A forged inform decrypted only with the public factory key must not drain the command queue.
     if adopted and authenticated and tasks is not None:
         task = tasks.pop_for_mac(mac)

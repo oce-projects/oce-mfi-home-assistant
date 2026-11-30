@@ -13,7 +13,7 @@ import threading
 import unittest
 import zlib
 
-from mfi_server_next import crypto, devices, firmware, inform, tasks
+from mfi_server_next import crypto, devices, firmware, inform, mpower_cfg, tasks
 
 TNBU_MAGIC = 1414414933
 HEADER_FORMAT = ">II6sH16sII"
@@ -344,3 +344,38 @@ class TestHttpServer(unittest.TestCase):
         status, _, body = self.post(packet)
         self.assertEqual(status, 400)
         self.assertEqual(body, b"")
+
+
+class TestFullSetparam(unittest.TestCase):
+    """An adopted mPower with another cfgversion gets setparam with mgmt_cfg and port_cfg."""
+
+    INFORM_URL = "http://192.0.2.10:6080/inform"
+
+    def reply(self, payload, model="P1E"):
+        registry = devices.DeviceRegistry()
+        registry.adopt(MAC, x_authkey=AUTHKEY, cfgversion=CFGVERSION, portversion=PORTVERSION, model=model)
+        return inform.handle_inform(payload, registry)
+
+    def test_p1e_gets_cfgversion_mgmt_cfg_and_port_cfg(self):
+        reply = self.reply({"mac": MAC, "cfgversion": OTHER_CFGVERSION, "inform_url": self.INFORM_URL})
+        self.assertEqual(reply["_type"], "setparam")
+        self.assertEqual(reply["cfgversion"], CFGVERSION)
+        self.assertEqual(reply["mgmt_cfg"], mpower_cfg.build_mgmt_cfg(CFGVERSION, PORTVERSION, self.INFORM_URL))
+        self.assertEqual(reply["port_cfg"], mpower_cfg.build_port_cfg(MAC, "P1E"))
+        self.assertIn("vpower.1.rep_active_pwr=1", reply["port_cfg"].split("\n"))
+
+    def test_without_inform_url_there_is_no_mgmt_cfg(self):
+        reply = self.reply({"mac": MAC, "cfgversion": OTHER_CFGVERSION})
+        self.assertEqual(reply["_type"], "setparam")
+        self.assertNotIn("mgmt_cfg", reply)
+        self.assertIn("port_cfg", reply)
+
+    def test_inform_url_with_line_break_gives_no_mgmt_cfg(self):
+        reply = self.reply({"mac": MAC, "cfgversion": OTHER_CFGVERSION, "inform_url": self.INFORM_URL + "\nx=1"})
+        self.assertNotIn("mgmt_cfg", reply)
+        self.assertIn("port_cfg", reply)
+
+    def test_model_that_is_not_mpower_gets_no_port_cfg(self):
+        reply = self.reply({"mac": MAC, "cfgversion": OTHER_CFGVERSION, "inform_url": self.INFORM_URL}, model="M2M")
+        self.assertEqual(reply["_type"], "setparam")
+        self.assertNotIn("port_cfg", reply)
