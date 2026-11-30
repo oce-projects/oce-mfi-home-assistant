@@ -2,6 +2,12 @@
 
 All notable changes to this repository. Each add-on has its own CHANGELOG.md.
 
+## 0.49.1 - 2026-11-30
+
+- I dispositivi che inviano il MAC con i due punti (es. `24:a4:3c:00:00:01`) o in maiuscolo non vengono più rifiutati con 400.
+- I comandi in coda vengono consegnati anche quando il MAC nel messaggio usa i due punti.
+- Il MAC normalizzato (senza due punti e in minuscolo) è sempre usato internamente per le ricerche e la coda dei comandi.
+
 ## 0.49.0 - 2026-11-30
 
 - mfi-server: il nuovo modulo `mfi-server/mfi_server_next/stun.py` espone `build_binding_response(request, addr)` che genera una risposta STUN Binding Response (RFC 3489) per il dispositivo; il transaction ID della richiesta viene copiato nella risposta e input non validi restituiscono `None` senza eccezioni.
