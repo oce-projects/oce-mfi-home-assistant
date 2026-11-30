@@ -73,3 +73,59 @@ class TestMpowerCfg(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestMgmtCfg(unittest.TestCase):
+    """Tests for build_mgmt_cfg."""
+
+    def test_all_values(self):
+        """All three values produce four lines in the expected order."""
+        result = mpower_cfg.build_mgmt_cfg(
+            "0123456701234567",
+            "7654321076543210",
+            "http://192.0.2.10:6080/inform",
+        )
+        self.assertEqual(
+            result,
+            "mgmt.is_default=false\n"
+            "mgmt.cfgversion=0123456701234567\n"
+            "mgmt.portversion=7654321076543210\n"
+            "mgmt.servers.1.url=http://192.0.2.10:6080/inform",
+        )
+
+    def test_all_none(self):
+        """No optional values gives only is_default=false."""
+        self.assertEqual(mpower_cfg.build_mgmt_cfg(), "mgmt.is_default=false")
+
+    def test_only_cfgversion(self):
+        """Only cfgversion gives two lines."""
+        self.assertEqual(
+            mpower_cfg.build_mgmt_cfg(cfgversion="0123456701234567"),
+            "mgmt.is_default=false\nmgmt.cfgversion=0123456701234567",
+        )
+
+    def test_rejects_bad_cfgversion(self):
+        """cfgversion that is not 16 hex chars raises ValueError."""
+        with self.assertRaises(ValueError):
+            mpower_cfg.build_mgmt_cfg(cfgversion="xyz")
+
+    def test_rejects_bad_portversion(self):
+        """portversion that is not 16 hex chars raises ValueError."""
+        with self.assertRaises(ValueError):
+            mpower_cfg.build_mgmt_cfg(portversion="0123456701234567\nx=1")
+
+    def test_rejects_bad_inform_url(self):
+        """inform_url that is not http://host:port/inform raises ValueError."""
+        with self.assertRaises(ValueError):
+            mpower_cfg.build_mgmt_cfg(inform_url="http://192.0.2.10:6080/inform\nmgmt.authkey=0")
+        with self.assertRaises(ValueError):
+            mpower_cfg.build_mgmt_cfg(inform_url="https://192.0.2.10:6080/inform")
+
+    def test_no_authkey(self):
+        """The result never contains authkey."""
+        result = mpower_cfg.build_mgmt_cfg(
+            "0123456701234567",
+            "7654321076543210",
+            "http://192.0.2.10:6080/inform",
+        )
+        self.assertNotIn("authkey", result)

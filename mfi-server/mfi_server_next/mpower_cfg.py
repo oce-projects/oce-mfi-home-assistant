@@ -8,6 +8,8 @@ from mfi_server_next import sensors
 MAC_RE = re.compile(r"[0-9a-f]{12}")
 SENSOR_ID_LEN = 24
 DEFAULT_RELAY = 1
+VERSION_RE = re.compile(r"[0-9a-f]{16}")
+INFORM_URL_RE = re.compile(r"http://[A-Za-z0-9.-]+:[0-9]{1,5}/inform")
 
 
 def sensor_id(mac, port) -> str:
@@ -52,5 +54,25 @@ def build_port_cfg(mac, model, labels=None, relays=None) -> str:
             lines.append(f"vpower.{K}.rep_{m}=1")
         for m in sensors.OUTLET_TAGS:
             lines.append(f"vpower.{K}.{m}_tag={m}")
+
+    return "\n".join(lines)
+
+
+def build_mgmt_cfg(cfgversion=None, portversion=None, inform_url=None) -> str:
+    """Return the mgmt_cfg text of a setparam; values that are None are left out."""
+    if cfgversion is not None and VERSION_RE.fullmatch(cfgversion) is None:
+        raise ValueError("cfgversion")
+    if portversion is not None and VERSION_RE.fullmatch(portversion) is None:
+        raise ValueError("portversion")
+    if inform_url is not None and INFORM_URL_RE.fullmatch(inform_url) is None:
+        raise ValueError("inform_url")
+
+    lines = ["mgmt.is_default=false"]
+    if cfgversion is not None:
+        lines.append(f"mgmt.cfgversion={cfgversion}")
+    if portversion is not None:
+        lines.append(f"mgmt.portversion={portversion}")
+    if inform_url is not None:
+        lines.append(f"mgmt.servers.1.url={inform_url}")
 
     return "\n".join(lines)
