@@ -2,6 +2,10 @@
 
 All notable changes to this repository. Each add-on has its own CHANGELOG.md.
 
+## 0.51.0 - 2026-11-30
+
+- `mfi-server/mfi_server_next/uptime.py`: a new `UptimeTracker` class that detects device reboots by comparing reported uptime values; invalid values are silently ignored and each MAC is tracked independently.
+
 ## 0.50.0 - 2026-11-30
 
 - mfi-server: il modulo `stun` ha una funzione `serve(sock, stop)` che resta in ascolto su un socket UDP e risponde alle richieste STUN Binding Request usando `build_binding_response`, con timeout configurabile e logging degli errori.
