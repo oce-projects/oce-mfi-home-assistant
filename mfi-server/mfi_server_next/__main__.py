@@ -27,7 +27,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 from mfi_server_next import (
-    alarms, auth, comet, compat_api, config, devices, events, firmware, inform, maps,
+    alarms, auth, comet, compat_api, config, devices, events, firmware, inform, inform_sink, maps,
     migrate, mqtt, page_api, rules, rules_import, sensors, stats, store, stun, tasks, udp_discovery,
 )
 
@@ -467,6 +467,7 @@ def build_application(settings, *, discovery=True):
         aggregator = stats.Aggregator(history, retention_days=days)
         automation_store = rules.AutomationStore(db)
         output_state = {}
+        sink = inform_sink.InformSink(registry, aggregator, output_state)
 
         def set_output(mac, port, value):
             queue.enqueue(tasks.build_output_command(mac, port, value))
@@ -487,7 +488,7 @@ def build_application(settings, *, discovery=True):
             allow_script_action=settings["allow_script_action"],
         )
         engine.load(automation_store.load())
-        bridge = mqtt.MqttBridge(settings, lambda: _device_list(registry, db), queue)
+        bridge = mqtt.MqttBridge(settings, lambda: _device_list(registry, db), queue, latest=sink.latest)
         sensor_registry = sensors.SensorRegistry()
         firmware_dir, firmware_paths = _firmware_context()
         page_context = SimpleNamespace(
@@ -516,7 +517,7 @@ def build_application(settings, *, discovery=True):
             settings=settings,
         )
         servers = {}
-        servers["inform"] = inform.make_server(registry, queue, host=host, port=settings["inform_port"])
+        servers["inform"] = inform.make_server(registry, queue, host=host, port=settings["inform_port"], on_inform=sink)
         closers.append(servers["inform"].server_close)
         servers["web"] = http.server.ThreadingHTTPServer(
             (host, settings["web_port"]), page_api.make_handler(page_context))
@@ -536,7 +537,9 @@ def build_application(settings, *, discovery=True):
         listener = udp_discovery.AnnouncementListener(lambda info: _track_device(registry, info))
         workers.append(("discovery listener", lambda stop: listener.run(stop)))
         workers.append(("STUN", lambda stop: _stun_worker(host, stop)))
-    return Application(servers, workers, closers)
+    application = Application(servers, workers, closers)
+    application.inform_sink = sink
+    return application
 
 
 def _install_signal_handlers(stop_event):
