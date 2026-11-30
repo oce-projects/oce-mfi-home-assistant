@@ -19,6 +19,7 @@ MODULE_NAMES = [
     "rules", "events", "alarms", "stats", "auth", "page_api", "comet",
     "compat_api", "maps", "mqtt", "mqtt_discovery", "migrate", "rules_import",
     "editor", "network_tools", "stun", "uptime",
+    "readings",
 ]
 
 FUNCTIONS = {}
