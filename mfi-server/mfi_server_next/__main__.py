@@ -549,6 +549,8 @@ def build_application(settings, *, discovery=True):
         workers.append(("STUN", lambda stop: _stun_worker(host, stop)))
     application = Application(servers, workers, closers)
     application.inform_sink = sink
+    application.set_output = set_output
+    application.tasks = queue
     return application
 
 
