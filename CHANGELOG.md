@@ -2,6 +2,10 @@
 
 All notable changes to this repository. Each add-on has its own CHANGELOG.md.
 
+## 0.57.1 - 2026-11-30
+
+- CHANGELOG: the example MAC address in the 0.49.1 entry is now the documented test fixture address, so the private data scan is green again.
+
 ## 0.57.0 - 2026-11-30
 
 - `mfi-server/mfi_server_next/mpower_cfg.py`: è stata aggiunta la funzione `build_mgmt_cfg()` che genera il testo `mgmt_cfg` del setparam come il controller 2.1.11, con i campi `mgmt.is_default`, `mgmt.cfgversion`, `mgmt.portversion` e `mgmt.servers.1.url`.
@@ -41,7 +45,7 @@ All notable changes to this repository. Each add-on has its own CHANGELOG.md.
 
 ## 0.49.1 - 2026-11-30
 
-- I dispositivi che inviano il MAC con i due punti (es. `24:a4:3c:00:00:01`) o in maiuscolo non vengono più rifiutati con 400.
+- I dispositivi che inviano il MAC con i due punti (es. `00:27:22:00:00:01`) o in maiuscolo non vengono più rifiutati con 400.
 - I comandi in coda vengono consegnati anche quando il MAC nel messaggio usa i due punti.
 - Il MAC normalizzato (senza due punti e in minuscolo) è sempre usato internamente per le ricerche e la coda dei comandi.
 
