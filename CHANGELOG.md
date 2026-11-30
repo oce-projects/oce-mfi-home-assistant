@@ -2,6 +2,11 @@
 
 All notable changes to this repository. Each add-on has its own CHANGELOG.md.
 
+## 0.57.0 - 2026-11-30
+
+- `mfi-server/mfi_server_next/mpower_cfg.py`: è stata aggiunta la funzione `build_mgmt_cfg()` che genera il testo `mgmt_cfg` del setparam come il controller 2.1.11, con i campi `mgmt.is_default`, `mgmt.cfgversion`, `mgmt.portversion` e `mgmt.servers.1.url`.
+- `mfi-server/tests_next/test_mpower_cfg.py`: nuovi test per verificare il comportamento della funzione, incluso il rifiuto di valori non validi e l'assenza di `authkey`.
+
 ## 0.56.0 - 2026-11-30
 
 - `mfi-server/mfi_server_next/udp_discovery.py`: è stata aggiunta la funzione `classify()` con le costanti `IGNORE`, `KNOWN` e `PENDING` che replicano il comportamento del controller 2.1.11 (un dispositivo con default False e MAC sconosciuto viene ignorato, uno già nel registro è noto, uno con default True o campo assente è in attesa).
