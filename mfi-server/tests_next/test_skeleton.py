@@ -15,6 +15,7 @@ PKG_DIR = MFI_SERVER_DIR / PKG
 MODULE_NAMES = [
     "__init__", "__main__", "config", "store", "crypto", "bson", "inform",
     "devices", "tasks", "firmware", "udp_discovery", "sensors", "serial",
+    "mpower_cfg",
     "rules", "events", "alarms", "stats", "auth", "page_api", "comet",
     "compat_api", "maps", "mqtt", "mqtt_discovery", "migrate", "rules_import",
     "editor", "network_tools", "stun", "uptime",
