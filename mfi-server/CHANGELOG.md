@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.0 - 2026-11-29
+
+- The server answers the STUN Binding Requests that adopted devices send to UDP port 3478, as the 2.1.11 controller does (seen in a recording of 2026-11-20). If port 3478 is busy (for example the original controller runs on the same host) the log shows a warning and the rest of the server keeps working.
+- The server listens to the announcements that devices send on their own about every 10 s on UDP port 10001 (broadcast and multicast 233.89.188.1): a device switched on after the start is found without a restart.
+- Discovery follows the controller rule: a device that announces the "default" flag 0 and is not known to this server belongs to another controller and is ignored. UniFi devices of the same network no longer appear as pending.
+
 ## 1.0.1 - 2026-11-21
 
 - Adopt and Repoint are wired in the new server: they run over SSH with the `ssh_extra_options` for old mFi devices and use `device_ssh_username` and `device_ssh_password` as the administrator credentials. A missing credential is refused with a message that names it.
