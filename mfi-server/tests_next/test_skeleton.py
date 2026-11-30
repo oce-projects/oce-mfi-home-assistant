@@ -20,6 +20,7 @@ MODULE_NAMES = [
     "compat_api", "maps", "mqtt", "mqtt_discovery", "migrate", "rules_import",
     "editor", "network_tools", "stun", "uptime",
     "readings",
+    "inform_sink",
 ]
 
 FUNCTIONS = {}
