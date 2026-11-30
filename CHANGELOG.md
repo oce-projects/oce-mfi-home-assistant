@@ -2,6 +2,13 @@
 
 All notable changes to this repository. Each add-on has its own CHANGELOG.md.
 
+## 0.59.0 - 2026-11-30
+
+- Un mPower adottato che si ripresenta con una configurazione diversa riceve ora anche la configurazione di gestione e quella delle porte, non più solo il numero di configurazione.
+- Con la configurazione delle porte le prese dell'mPower riportano le misure di potenza.
+- La configurazione di gestione viene inviata solo quando il server conosce un indirizzo di inform valido.
+- I dispositivi che non sono mPower ricevono come prima solo il numero di configurazione.
+
 ## 0.58.0 - 2026-11-30
 
 - `mfi-server/mfi_server_next/inform_sink.py`: nuovo modulo che, per ogni inform valido di un dispositivo con modello riconosciuto, aggiorna i valori più recenti delle prese, le statistiche e lo stato acceso/spento delle prese (`switch.mfi_<mac>_<presa>`).
