@@ -9,7 +9,7 @@ All notable changes to this repository. Each add-on has its own CHANGELOG.md.
 
 ## 0.47.3 - 2026-11-29
 
-- `docs/PROTOCOL.md`: tre paragrafi aggiunti basati sulla registrazione del 20/11/2026 — come la pagina web adotta un dispositivo, il comportamento STUN del dispositivo dopo l'adozione e l'annuncio spontaneo via UDP 10001.
+- `docs/PROTOCOL.md`: three new paragraphs based on the recording of 2026-11-20 — how the web page adopts a device, the device's STUN behavior after adoption, and the spontaneous announcement on UDP 10001.
 
 ## 0.47.2 - 2026-11-21
 
