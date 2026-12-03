@@ -18,11 +18,11 @@ before touching anything that talks to devices.
    real MAC addresses, home IP addresses, host names or local drive paths.
    Controller backups (`.unf`) contain device keys: they never enter the repo.
    The publishability test checks for known private patterns.
-3. **Version and changelog on every change.** One command bumps every version file of a component: `python3 tools/bump_version.py <component> <patch|minor|major> "<changelog line>"` (`repo`, `mfi-server`, `mfi-controller`, `mfi-wifi-setup`). It raises the version in every file below and prepends the dated entry to that component's CHANGELOG. Run it once for `repo` and once for every component you touched, in the same commit (fix = patch, feature = minor). `python3 tools/bump_version.py --check` verifies all components are consistent.
+3. **Version and changelog on every change.** One command bumps every version file of an add-on component: `python3 tools/bump_version.py <component> <patch|minor|major> "<changelog line>"` (`mfi-server`, `mfi-controller`, `mfi-wifi-setup`). It raises the version in every file below and prepends the dated entry to that component's CHANGELOG. Run it once for every add-on component you touched, in the same commit (fix = patch, feature = minor). Do not bump the `repo` component (`VERSION` and the root `CHANGELOG.md`) in a ticket: after each merge DevAgentAi's release role raises the repo version, writes the root changelog entry and tags the release. `python3 tools/bump_version.py --check` verifies all components are consistent.
 
 | Component | Version files |
 |---|---|
-| repo | `VERSION`, newest `## X.Y.Z` of `CHANGELOG.md` |
+| repo (release role only) | `VERSION`, newest `## X.Y.Z` of `CHANGELOG.md` |
 | mfi-server | `config.yaml`, `CHANGELOG.md`, `Dockerfile` (`ARG BUILD_VERSION`), `mfi_server/__init__.py` |
 | mfi-controller | `config.yaml`, `CHANGELOG.md`, `Dockerfile` (`ARG BUILD_VERSION`) |
 | mfi-wifi-setup | `mfi_wifi_setup/__init__.py`, `CHANGELOG.md` |
