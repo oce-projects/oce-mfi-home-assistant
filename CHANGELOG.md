@@ -2,6 +2,11 @@
 
 All notable changes to this repository. Each add-on has its own CHANGELOG.md.
 
+## 0.61.1 - 2026-12-03
+
+- Il file AGENTS.md ora dice che la versione del componente repo (VERSION e CHANGELOG.md della radice) la alza solo il ruolo Rilascio di DevAgentAi, non i singoli ticket.
+- Le regole per gli sviluppatori sono più chiare e non bloccano più i ticket di documentazione con un falso REJECT per la versione mancante.
+
 ## 0.61.0 - 2026-12-03
 
 - Un mPower adottato che si riavvia riceve di nuovo la configurazione delle porte, così le prese tornano con le impostazioni salvate senza bisogno di intervento.
