@@ -2,6 +2,13 @@
 
 All notable changes to this repository. Each add-on has its own CHANGELOG.md.
 
+## 0.61.2 - 2026-12-03
+
+- Il README è stato riscritto in inglese con il nome dei dispositivi (mPower, mPort, mFi Controller 2.1.11) e una tabella dei dispositivi supportati con il loro stato.
+- Nuova sezione FAQ nel README e nuovo piano con il tool mFi Wi-Fi Setup per Windows.
+- La guida del controller originale spiega come vedere la scheda Map senza Adobe Flash Player, usando l'estensione open source Ruffle; i file Flash da siti di terze parti non vanno scaricati.
+- Aggiunti i pulsanti di sostegno nel README e il pulsante Sponsor del repository.
+
 ## 0.61.1 - 2026-12-03
 
 - Il file AGENTS.md ora dice che la versione del componente repo (VERSION e CHANGELOG.md della radice) la alza solo il ruolo Rilascio di DevAgentAi, non i singoli ticket.
