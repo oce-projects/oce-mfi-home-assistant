@@ -89,12 +89,20 @@ switch:
 
 ## Known limits
 
-- The **Map** tab needs Adobe Flash Player, which browsers dropped in 2021: the map is not shown. The Data, Events, Rules, Scenes and Energy tabs and the Admin panel are HTML and open (tested with Chromium 140, 0 JavaScript errors, no devices).
+- The **Map** tab needs Adobe Flash Player, which browsers dropped in 2021. With the Ruffle extension the map is shown, with some labels and buttons drawn wrong: see [Map tab and Adobe Flash](#map-tab-and-adobe-flash). The Data, Events, Rules, Scenes and Energy tabs and the Admin panel are HTML and open (tested with Chromium 140, 0 JavaScript errors, no devices).
 - Charts in the Data tab with real devices have not been tested.
 - MongoDB 2.4 listens on `127.0.0.1:37017`. Without the host network it is only inside the container. With the host network (passive UDP capture, see below) it is in the host's network namespace: it is not reachable from the local network through this address, but it shares the host's ports (UNVERIFIED on Home Assistant OS).
 - The controller checks for updates at `http://www.ubnt.com/downloads/mfi/updates/`. There are none any more.
 - Stopping takes 1.5 to 26 seconds (measured): the app allows up to 120 seconds.
 - Space used in `/data` right after the first start: 289 MB.
+
+## Map tab and Adobe Flash
+
+1. Why: the **Map** tab of the controller is an Adobe Flash file. Adobe ended Flash Player: Flash content has been blocked since 12 January 2021, and Adobe no longer distributes it. Adobe's end-of-life page: https://www.adobe.com/products/flashplayer/end-of-life-alternative.html
+2. Warning: do not install Flash Player copies from third-party sites. Adobe warns that they often contain malware.
+3. Steps: install the Ruffle extension from https://ruffle.rs (the site links to the extension pages for Chrome and Edge, and for Firefox), reload the controller page, then open the **Map** tab.
+4. Measured result: Tested 2026-11-30 with the Ruffle browser extension in Chrome on Windows, controller 2.1.11: the floor map, the device icons, zoom and scale are shown; some labels of the map toolbar (Show, values, labels, details, opacity) are hard to read, the map selector is empty and the "configure maps" label is drawn outside its button. Other results are UNVERIFIED.
+5. The new mFi Server has its own map page and does not need Flash.
 
 ## Security
 
