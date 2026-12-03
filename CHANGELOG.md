@@ -2,6 +2,10 @@
 
 All notable changes to this repository. Each add-on has its own CHANGELOG.md.
 
+## 0.61.0 - 2026-12-03
+
+- Un mPower adottato che si riavvia riceve di nuovo la configurazione delle porte, così le prese tornano con le impostazioni salvate senza bisogno di intervento.
+
 ## 0.60.0 - 2026-11-30
 
 - mfi-server 1.2.0: mPower outlets are configured and measured as with the 2.1.11 controller (full setparam, resend after a restart, measurements to MQTT and statistics).
