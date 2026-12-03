@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.5.2 - 2026-11-30
+
+- Docs: new section "Map tab and Adobe Flash" in DOCS.md: the Map tab works with the Ruffle extension, with some labels and buttons drawn wrong (tested 2026-11-30); no third-party Flash Player downloads.
+- Version 0.5.2 in config.yaml, CHANGELOG.md and Dockerfile.
+
 ## 0.5.1 - 2026-11-21
 
 - Fix: `run.sh` removes recorder port lines (16080/16443) also outside the markers of `system.properties`; with 0.5.0 the controller stayed on 16080. The add-on logs `ports in system.properties:` at each start. New test class `TestRecorderPropertiesCleanup` in `mfi-server/tests/test_run_sh.py` executes the function with bash on temporary files.
