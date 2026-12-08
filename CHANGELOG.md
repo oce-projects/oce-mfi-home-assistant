@@ -4,19 +4,19 @@ All notable changes to this repository. Each add-on has its own CHANGELOG.md.
 
 ## 0.61.2 - 2026-12-03
 
-- Il README è stato riscritto in inglese con il nome dei dispositivi (mPower, mPort, mFi Controller 2.1.11) e una tabella dei dispositivi supportati con il loro stato.
-- Nuova sezione FAQ nel README e nuovo piano con il tool mFi Wi-Fi Setup per Windows.
-- La guida del controller originale spiega come vedere la scheda Map senza Adobe Flash Player, usando l'estensione open source Ruffle; i file Flash da siti di terze parti non vanno scaricati.
-- Aggiunti i pulsanti di sostegno nel README e il pulsante Sponsor del repository.
+- The README was rewritten in English with the device names (mPower, mPort, mFi Controller 2.1.11) and a table of the supported devices with their status.
+- New FAQ section in the README and a new plan row for the mFi Wi-Fi Setup tool for Windows.
+- The guide of the original controller explains how to see the Map tab without Adobe Flash Player, with the open source Ruffle extension; Flash files from third-party sites must not be downloaded.
+- Added the support buttons to the README and the Sponsor button of the repository.
 
 ## 0.61.1 - 2026-12-03
 
-- Il file AGENTS.md ora dice che la versione del componente repo (VERSION e CHANGELOG.md della radice) la alza solo il ruolo Rilascio di DevAgentAi, non i singoli ticket.
-- Le regole per gli sviluppatori sono più chiare e non bloccano più i ticket di documentazione con un falso REJECT per la versione mancante.
+- AGENTS.md now says that only DevAgentAi's release role raises the version of the repo component (VERSION and the root CHANGELOG.md), not single tickets.
+- The rules for developers are clearer and no longer block documentation tickets with a false REJECT for a missing version.
 
 ## 0.61.0 - 2026-12-03
 
-- Un mPower adottato che si riavvia riceve di nuovo la configurazione delle porte, così le prese tornano con le impostazioni salvate senza bisogno di intervento.
+- An adopted mPower that restarts receives the outlet configuration again, so the outlets come back with their saved settings without manual work.
 
 ## 0.60.0 - 2026-11-30
 
@@ -24,20 +24,20 @@ All notable changes to this repository. Each add-on has its own CHANGELOG.md.
 
 ## 0.59.1 - 2026-11-30
 
-- mfi-server: aggiunta la lettura interna delle misure dei dispositivi mPower raggruppate per presa; per ora non cambia nulla nell'uso del server.
+- mfi-server: added an internal reading of the mPower measurements grouped by outlet; for now nothing changes in how the server is used.
 
 ## 0.59.0 - 2026-11-30
 
-- Un mPower adottato che si ripresenta con una configurazione diversa riceve ora anche la configurazione di gestione e quella delle porte, non più solo il numero di configurazione.
-- Con la configurazione delle porte le prese dell'mPower riportano le misure di potenza.
-- La configurazione di gestione viene inviata solo quando il server conosce un indirizzo di inform valido.
-- I dispositivi che non sono mPower ricevono come prima solo il numero di configurazione.
+- An adopted mPower that comes back with a different configuration now also receives the management configuration and the outlet configuration, not only the configuration number.
+- With the outlet configuration, the mPower outlets report power measurements.
+- The management configuration is sent only when the server knows a valid inform address.
+- Devices that are not mPower still receive only the configuration number, as before.
 
 ## 0.58.0 - 2026-11-30
 
-- `mfi-server/mfi_server_next/inform_sink.py`: nuovo modulo che, per ogni inform valido di un dispositivo con modello riconosciuto, aggiorna i valori più recenti delle prese, le statistiche e lo stato acceso/spento delle prese (`switch.mfi_<mac>_<presa>`).
-- Una lettura che il database o le statistiche non accettano viene segnalata nel log con un warning, senza interrompere l'elaborazione dell'inform.
-- Il modulo non è ancora collegato al server in esecuzione: per ora il comportamento del server non cambia.
+- `mfi-server/mfi_server_next/inform_sink.py`: new module that, for every valid inform of a device with a known model, updates the latest outlet values, the statistics and the on/off state of the outlets (`switch.mfi_<mac>_<outlet>`).
+- A reading that the database or the statistics do not accept is logged as a warning, without stopping the processing of the inform.
+- The module is not connected to the running server yet: for now the behaviour of the server does not change.
 
 ## 0.57.1 - 2026-11-30
 
