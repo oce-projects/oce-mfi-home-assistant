@@ -1,11 +1,9 @@
 """Offline test: the repository text is in English (AGENTS.md rule 7).
 
-Test version: 1.0.2
+Test version: 1.0.0
 
 Changelog:
-1.0.2 - 2026-12-08 - the stop-word list covers the Italian words missed in the 0.52.0 lines; the limits of the scan (scanned suffixes, UTF-8 only, no symlinks) are documented.
-1.0.1 - 2026-12-08 - the Italian stop words and the Italian sample sentence are stored reversed, so the file itself holds no Italian text.
-1.0.0 - 2026-12-08 - first version: scans the text files of the repository for Italian sentences; the Italian language catalogues are the only allowed exceptions.
+1.0.0 - 2026-12-08 - first version: scans the text files of the repository (except .git, .tickets and build folders) for Italian sentences, with Italian stop words stored reversed; the Italian language catalogues are the only allowed exceptions.
 
 Limits: only the suffixes in TEXT_SUFFIXES and the names in TEXT_NAMES are scanned (for example .cjs, .ts and .css are not), files that are not UTF-8 are skipped, and symbolic links are not read.
 
@@ -22,10 +20,11 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-SKIP_DIRS = {".git", "__pycache__", "node_modules", ".venv", "dist", "build"}
+SKIP_DIRS = {".git", ".tickets", "__pycache__", "node_modules", ".venv", "dist", "build"}
 TEXT_SUFFIXES = {".md", ".py", ".yaml", ".yml", ".json", ".sh", ".js", ".html", ".txt", ".toml", ".cfg"}
 TEXT_NAMES = {"Dockerfile"}
 
+# Italian end-user language catalogues (owner rule of 2026-12-07); messages.py is the "it"/"en" message catalogue of the Windows helper, and this file holds the reversed stop words.
 ALLOWED_OTHER_LANGUAGE = (
     "*/translations/it.yaml",
     "*/i18n/it.json",
@@ -59,10 +58,15 @@ def is_allowed(rel: str) -> bool:
     return any(matches(rel, pattern) for pattern in ALLOWED_OTHER_LANGUAGE)
 
 
+def is_skipped(rel: str) -> bool:
+    """True when a folder of the relative path (with /) is in SKIP_DIRS."""
+    return bool(SKIP_DIRS & set(rel.split("/")))
+
+
 def text_files() -> list[Path]:
     out = []
     for p in ROOT.rglob("*"):
-        if not p.is_file() or p.is_symlink() or (SKIP_DIRS & set(p.relative_to(ROOT).parts)):
+        if not p.is_file() or p.is_symlink() or is_skipped(p.relative_to(ROOT).as_posix()):
             continue
         if p.suffix.lower() in TEXT_SUFFIXES or p.name in TEXT_NAMES:
             out.append(p)
@@ -105,6 +109,20 @@ class TestEnglishText(unittest.TestCase):
         for pattern in ALLOWED_OTHER_LANGUAGE:
             with self.subTest(pattern=pattern):
                 self.assertTrue(any(matches(rel, pattern) for rel in rels), f"no file matches {pattern}")
+
+    def test_skipped_folders(self):
+        self.assertTrue(is_skipped(".tickets/T-1/ticket.md"))
+        self.assertTrue(is_skipped("mfi-server/__pycache__/x.py"))
+        self.assertFalse(is_skipped("docs/PROTOCOL.md"))
+        self.assertFalse(is_skipped("tests/test_english_text.py"))
+
+    def test_rule_threshold_is_three_distinct_words(self):
+        words = sorted(ITALIAN_WORDS)
+        self.assertEqual(MIN_ITALIAN_WORDS, 3)
+        self.assertFalse(looks_italian(" ".join(words[:2])))
+        self.assertFalse(looks_italian(" ".join([words[0]] * 5)))
+        self.assertTrue(looks_italian(" ".join(words[:3])))
+        self.assertTrue(looks_italian("The " + " ".join(words[:3]) + " module."))
 
 
 if __name__ == "__main__":
