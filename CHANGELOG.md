@@ -2,6 +2,10 @@
 
 All notable changes to this repository. Each add-on has its own CHANGELOG.md.
 
+## 0.61.3 - 2026-12-08
+
+- The entries of the root changelog for the latest versions are now in English, like the rest of the repository.
+
 ## 0.61.2 - 2026-12-03
 
 - The README was rewritten in English with the device names (mPower, mPort, mFi Controller 2.1.11) and a table of the supported devices with their status.
