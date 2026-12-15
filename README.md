@@ -3,7 +3,12 @@
 [![Buy me a coffee](https://img.shields.io/badge/Buy%20me%20a%20coffee-d9342b?logo=buymeacoffee&logoColor=white)](https://buymeacoffee.com/oscarcontatoengineering)
 [![Donate via PayPal](https://img.shields.io/badge/Donate%20via%20PayPal-0070ba?logo=paypal&logoColor=white)](https://www.paypal.biz/OSCARCONTATO94)
 
-![License](https://img.shields.io/badge/license-Apache--2.0-blue) [![tests](https://github.com/oce-projects/oce-mfi-home-assistant/actions/workflows/tests.yml/badge.svg)](https://github.com/oce-projects/oce-mfi-home-assistant/actions/workflows/tests.yml)
+[![Release](https://img.shields.io/github/v/release/oce-projects/oce-mfi-home-assistant)](https://github.com/oce-projects/oce-mfi-home-assistant/releases/latest)
+[![mfi-server](https://img.shields.io/badge/dynamic/yaml?url=https%3A%2F%2Fraw.githubusercontent.com%2Foce-projects%2Foce-mfi-home-assistant%2Fmain%2Fmfi-server%2Fconfig.yaml&query=%24.version&label=mfi-server)](mfi-server/CHANGELOG.md)
+[![mfi-controller](https://img.shields.io/badge/dynamic/yaml?url=https%3A%2F%2Fraw.githubusercontent.com%2Foce-projects%2Foce-mfi-home-assistant%2Fmain%2Fmfi-controller%2Fconfig.yaml&query=%24.version&label=mfi-controller)](mfi-controller/CHANGELOG.md)
+[![mfi-server arch](https://img.shields.io/badge/dynamic/yaml?url=https%3A%2F%2Fraw.githubusercontent.com%2Foce-projects%2Foce-mfi-home-assistant%2Fmain%2Fmfi-server%2Fconfig.yaml&query=%24.arch%5B*%5D&label=mfi-server%20arch)](mfi-server/config.yaml)
+[![tests](https://github.com/oce-projects/oce-mfi-home-assistant/actions/workflows/tests.yml/badge.svg)](https://github.com/oce-projects/oce-mfi-home-assistant/actions/workflows/tests.yml)
+[![License](https://img.shields.io/github/license/oce-projects/oce-mfi-home-assistant)](LICENSE)
 
 Home Assistant add-ons for **Ubiquiti mFi** devices: mPower mini, mPower and mPower PRO
 power strips, mPort and mPort Serial sensor hubs, in-wall outlets and switches, and mFi
@@ -45,6 +50,10 @@ Project: [CHANGELOG.md](CHANGELOG.md), [security policy](SECURITY.md),
 
 Home Assistant now calls add-ons "apps". The `mFi Server` app is installed from
 this repository (experimental).
+
+[![Open your Home Assistant instance and show the add app repository dialog with this repository URL pre-filled.](https://my.home-assistant.io/badges/supervisor_add_addon_repository.svg)](https://my.home-assistant.io/redirect/supervisor_add_addon_repository/?repository_url=https%3A%2F%2Fgithub.com%2Foce-projects%2Foce-mfi-home-assistant)
+
+The button opens your Home Assistant with this repository ready to add: it does step 2 for you.
 
 1. Optional, for the Home Assistant entities: install an MQTT broker app, for
    example Mosquitto. MQTT is optional: without a broker the server still runs.
