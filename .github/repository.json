@@ -1,0 +1,5 @@
+{
+  "description": "Home Assistant add-ons for Ubiquiti mFi devices (mPower, mPower mini, mPort, mFi sensors): run the discontinued mFi Controller 2.1.11 in Home Assistant OS, or the new local mfi-server with MQTT. No vendor cloud.",
+  "homepage": "https://oce-projects.github.io/oce-mfi-home-assistant/",
+  "topics": ["home-assistant", "home-assistant-addons", "hassio-addons", "homeassistant", "ubiquiti", "ubiquiti-mfi", "mfi", "mpower", "mport", "mfi-controller", "home-automation", "smart-plug", "power-monitoring", "energy-monitoring", "iot", "local-control", "self-hosted", "mqtt", "python", "docker"]
+}
