@@ -2,6 +2,23 @@
 
 All notable changes to this repository. Each add-on has its own CHANGELOG.md.
 
+## 0.62.0 - 2026-12-15
+
+- The GitHub "About" section of the repository (description, website and topics) is now written in a file inside the repository instead of being edited by hand on the website.
+- New tool `tools/github_repo_metadata.py` compares that file with the current GitHub settings and prints the differences; with `--write` it applies the new description, website and topics.
+- By default the tool only reads and reports, so it never changes the repository settings unless `--write` is given and a `GITHUB_TOKEN` is available.
+- The description prepared in the file mentions the mPower mini and the local mfi-server with MQTT, and 20 topics are set so the project is easier to find on GitHub.
+- The README badges now show live values: the release, the mFi Server and mFi Controller versions and the supported architectures are read from the repository, so they never go stale.
+- The static license badge was replaced by the one that follows the license file of the repository.
+- The installation section has a new "Add app repository" button that opens your Home Assistant with this repository ready to add; the written steps stay for those who do not use My Home Assistant.
+- The title and the two support buttons stay first in the README, before the badges.
+- A new offline test keeps the README badges and the add-repository button in sync with the files of the repository.
+- New public documentation site at https://oce-projects.github.io/oce-mfi-home-assistant/, served from the `docs/` folder of the main branch, with the README linking to it.
+- The site covers installation, the original controller, mFi Server, migration, troubleshooting and the FAQ, so the setup no longer depends on the README and the technical files only.
+- The installation guide explains the optional MQTT broker and warns that the two add-ons cannot run at the same time because both use port 6080.
+- The migration guide gives numbered steps to move from the original controller to mFi Server, including how to go back.
+- The home page repeats the supported devices table, the add repository button and the security advice to keep the devices on an isolated network.
+
 ## 0.61.4 - 2026-12-15
 
 - The entries of the root changelog from version 0.49.0 to 0.57.0 are now in English, like the rest of the repository.
