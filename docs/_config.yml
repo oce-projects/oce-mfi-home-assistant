@@ -1,0 +1,34 @@
+title: mFi for Home Assistant
+description: Home Assistant add-ons for Ubiquiti mFi devices (mPower, mPort, mFi sensors), local and without the vendor cloud.
+remote_theme: just-the-docs/just-the-docs@v0.12.0
+plugins:
+  - jekyll-remote-theme
+url: https://oce-projects.github.io
+baseurl: /oce-mfi-home-assistant
+aux_links:
+  GitHub repository: https://github.com/oce-projects/oce-mfi-home-assistant
+exclude:
+  - DEVAGENTAI.md
+  - REBUILD-PLAN.md
+  - design/
+defaults:
+  - scope:
+      path: "controller"
+    values:
+      parent: Developer reference
+  - scope:
+      path: "ARCHITECTURE.md"
+    values:
+      parent: Developer reference
+  - scope:
+      path: "PROTOCOL.md"
+    values:
+      parent: Developer reference
+  - scope:
+      path: "OFFICIAL-SOURCES.md"
+    values:
+      parent: Developer reference
+  - scope:
+      path: "WIFI-SETUP.md"
+    values:
+      parent: Developer reference
