@@ -19,6 +19,8 @@ by Ubiquiti. Many devices still work fine. This repository is a controller repla
 runs them from Home Assistant OS, locally, without the vendor cloud: a Home Assistant add-on
 for each part of the setup.
 
+Documentation: <https://oce-projects.github.io/oce-mfi-home-assistant/>
+
 > Status: **early access, public.** The original controller app (mfi-controller) runs the mFi Controller 2.1.11 in a container (tested with Docker). The new server (mfi-server) is being completed to match the original controller; real-device support for the mPower is in progress.
 
 ## Supported devices
