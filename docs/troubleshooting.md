@@ -16,7 +16,7 @@ The log shows `[Errno 98] Address already in use`.
 
 - Check that the **mFi Controller** field of the device is set to `HOME-ASSISTANT-IP:6080`.
 - Check that the device and the server are on the same isolated network.
-- Check that UDP discovery on port 10001 and the STUN wake-up on UDP port 3478 are not blocked.
+- Check that UDP discovery on port 10001 and the STUN wake-up on UDP port 3478 are not blocked. Both ports come from the decompiled 2.1.11 controller and were measured on one mPower mini only (UNVERIFIED on other models); see [PROTOCOL.md](PROTOCOL.md), sections "Discovery (UDP 10001)" and "Wake-up packet (UDP 3478)".
 
 ## Wi-Fi devices after a reset
 
