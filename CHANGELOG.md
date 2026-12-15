@@ -49,32 +49,32 @@ All notable changes to this repository. Each add-on has its own CHANGELOG.md.
 
 ## 0.57.0 - 2026-11-30
 
-- `mfi-server/mfi_server_next/mpower_cfg.py`: è stata aggiunta la funzione `build_mgmt_cfg()` che genera il testo `mgmt_cfg` del setparam come il controller 2.1.11, con i campi `mgmt.is_default`, `mgmt.cfgversion`, `mgmt.portversion` e `mgmt.servers.1.url`.
-- `mfi-server/tests_next/test_mpower_cfg.py`: nuovi test per verificare il comportamento della funzione, incluso il rifiuto di valori non validi e l'assenza di `authkey`.
+- `mfi-server/mfi_server_next/mpower_cfg.py`: added the function `build_mgmt_cfg()`, which builds the `mgmt_cfg` text of the setparam like the 2.1.11 controller, with the fields `mgmt.is_default`, `mgmt.cfgversion`, `mgmt.portversion` and `mgmt.servers.1.url`.
+- `mfi-server/tests_next/test_mpower_cfg.py`: new tests for the behaviour of the function, including the rejection of invalid values and the absence of `authkey`.
 
 ## 0.56.0 - 2026-11-30
 
-- `mfi-server/mfi_server_next/udp_discovery.py`: è stata aggiunta la funzione `classify()` con le costanti `IGNORE`, `KNOWN` e `PENDING` che replicano il comportamento del controller 2.1.11 (un dispositivo con default False e MAC sconosciuto viene ignorato, uno già nel registro è noto, uno con default True o campo assente è in attesa).
-- `mfi-server/tests_next/test_discovery_rule.py`: nuovi test per verificare che `classify()` segua la logica del controller originale, incluso il rifiuto di MAC con i due punti o non presenti.
+- `mfi-server/mfi_server_next/udp_discovery.py`: added the function `classify()` with the constants `IGNORE`, `KNOWN` and `PENDING`, which copy the behaviour of the 2.1.11 controller (a device with default False and an unknown MAC is ignored, one already in the registry is known, one with default True or without the field is pending).
+- `mfi-server/tests_next/test_discovery_rule.py`: new tests that check that `classify()` follows the logic of the original controller, including the rejection of MAC addresses with colons or without a MAC.
 
 ## 0.55.0 - 2026-11-30
 
-- mfi-server: il server ora risponde alle richieste STUN sulla porta UDP 3478, attivata insieme alla discovery UDP; se la porta è già occupata, viene registrato un warning invece di sollevare un'eccezione.
+- mfi-server: the server now answers STUN requests on UDP port 3478, turned on together with the UDP discovery; if the port is already in use, a warning is logged instead of raising an exception.
 
 ## 0.54.0 - 2026-11-30
 
-- mfi-server: aggiunge `udp_discovery.AnnouncementListener`, che ascolta passivamente gli annunci dei dispositivi sulla porta 10001 (broadcast e multicast 233.89.188.1), così i dispositivi vengono scoperti automaticamente quando si annunciano.
+- mfi-server: adds `udp_discovery.AnnouncementListener`, which passively listens to the device announcements on port 10001 (broadcast and multicast 233.89.188.1), so devices are discovered automatically when they announce themselves.
 
 ## 0.53.0 - 2026-11-30
 
-- mfi-server: il nuovo modulo mpower_cfg genera il port_cfg dei dispositivi mPower (P1E, P3E) con sensorId deterministico, etichette personalizzate e stato dei relè, come osservato nel controller 2.1.11.
+- mfi-server: the new module mpower_cfg builds the port_cfg of mPower devices (P1E, P3E) with a deterministic sensorId, custom labels and the relay state, as observed in the 2.1.11 controller.
 
 ## 0.52.0 - 2026-11-30
 
-- Discovery: gli apparati UniFi adottati da un altro controller non entrano più nel registro.
-- Discovery: gli apparati con default True o sconosciuto entrano come pending con modello e IP.
-- Discovery: gli apparati già adottati restano adottati.
-- Discovery: ascolto passivo degli annunci UDP in background.
+- Discovery: UniFi devices adopted by another controller no longer enter the registry.
+- Discovery: devices with default True or unknown enter as pending, with model and IP.
+- Discovery: devices that are already adopted stay adopted.
+- Discovery: passive listening to UDP announcements in the background.
 
 ## 0.51.0 - 2026-11-30
 
@@ -82,17 +82,17 @@ All notable changes to this repository. Each add-on has its own CHANGELOG.md.
 
 ## 0.50.0 - 2026-11-30
 
-- mfi-server: il modulo `stun` ha una funzione `serve(sock, stop)` che resta in ascolto su un socket UDP e risponde alle richieste STUN Binding Request usando `build_binding_response`, con timeout configurabile e logging degli errori.
+- mfi-server: the `stun` module has a function `serve(sock, stop)` that listens on a UDP socket and answers STUN Binding Requests with `build_binding_response`, with a configurable timeout and error logging.
 
 ## 0.49.1 - 2026-11-30
 
-- I dispositivi che inviano il MAC con i due punti (es. `00:27:22:00:00:01`) o in maiuscolo non vengono più rifiutati con 400.
-- I comandi in coda vengono consegnati anche quando il MAC nel messaggio usa i due punti.
-- Il MAC normalizzato (senza due punti e in minuscolo) è sempre usato internamente per le ricerche e la coda dei comandi.
+- Devices that send the MAC address with colons (e.g. `00:27:22:00:00:01`) or in upper case are no longer rejected with 400.
+- Queued commands are delivered also when the MAC address in the message uses colons.
+- The normalized MAC address (without colons, in lower case) is always used internally for lookups and for the command queue.
 
 ## 0.49.0 - 2026-11-30
 
-- mfi-server: il nuovo modulo `mfi-server/mfi_server_next/stun.py` espone `build_binding_response(request, addr)` che genera una risposta STUN Binding Response (RFC 3489) per il dispositivo; il transaction ID della richiesta viene copiato nella risposta e input non validi restituiscono `None` senza eccezioni.
+- mfi-server: the new module `mfi-server/mfi_server_next/stun.py` provides `build_binding_response(request, addr)`, which builds a STUN Binding Response (RFC 3489) for the device; the transaction ID of the request is copied into the response, and invalid input returns `None` without exceptions.
 
 ## 0.48.0 - 2026-11-29
 
