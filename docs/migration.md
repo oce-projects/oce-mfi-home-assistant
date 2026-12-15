@@ -18,5 +18,5 @@ Move from the original mFi Controller to mFi Server without losing your devices.
 
 ## Note
 
-- Devices adopted while the recorder was on with versions 0.2.0 to 0.4.0 of the `mfi-controller` add-on may point at port 16080; re-point them, because with the recorder off port 16080 does not answer.
+- Devices adopted while the recorder was on with versions 0.2.0 to 0.4.0 of the `mfi-controller` add-on may point at port 16080. From 0.5.0 the recorder forwards those informs to 6080. Before you stop the recorder, check in the controller that the devices use port 6080, or adopt them again: with the recorder off, port 16080 does not answer (UNVERIFIED: that the controller points such devices back to 6080 by itself). Source: [mfi-controller/DOCS.md, How it works](https://github.com/oce-projects/oce-mfi-home-assistant/blob/main/mfi-controller/DOCS.md#how-it-works).
 - Re-pointing is not tested on a real device yet.
