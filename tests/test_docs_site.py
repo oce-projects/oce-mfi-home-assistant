@@ -92,8 +92,8 @@ class TestDocsPages(unittest.TestCase):
         for path in docs_markdown_files():
             text = path.read_text(encoding="utf-8")
             with self.subTest(path=str(path.relative_to(DOCS))):
-                self.assertNotIn("{{", text)
-                self.assertNotIn("{%", text)
+                for tag in LIQUID_TAGS:
+                    self.assertNotIn(tag, text)
 
     def test_site_page_links_exist(self):
         # Link checks apply only to the eight site pages: the existing
@@ -104,6 +104,21 @@ class TestDocsPages(unittest.TestCase):
                 with self.subTest(page=name, target=target):
                     self.assertNotIn("..", target)
                     self.assertTrue((DOCS / target).is_file(), f"{name}: {target}")
+
+    def test_mfi_server_options_exist_in_addon_config(self):
+        # Every option named in the Options table of docs/mfi-server.md must be
+        # a real key of the mfi-server add-on options, so a renamed option is
+        # caught instead of leaving wrong documentation.
+        config = (ROOT / "mfi-server" / "config.yaml").read_text(encoding="utf-8")
+        section = config.split("\noptions:\n", 1)[1].split("\nschema:\n", 1)[0]
+        options = set(re.findall(r"(?m)^  ([a-z_]+):", section))
+        self.assertTrue(options, "no option keys found in mfi-server/config.yaml")
+        doc = (DOCS / "mfi-server.md").read_text(encoding="utf-8")
+        rows = re.findall(r"(?m)^\| `([a-z_]+)` \|", doc)
+        self.assertTrue(rows, "no option rows in the Options table of docs/mfi-server.md")
+        for name in rows:
+            with self.subTest(option=name):
+                self.assertIn(name, options)
 
     def test_index_add_repository_button(self):
         text = (DOCS / "index.md").read_text(encoding="utf-8")
@@ -116,7 +131,11 @@ class TestDocsPages(unittest.TestCase):
 
 class TestDocsRulesCatchPlantedSamples(unittest.TestCase):
     def test_rules_match_planted_samples(self):
-        self.assertTrue("{{" in LIQUID_TAGS)
+        self.assertEqual(LIQUID_TAGS, ("{{", "{%"))
+        self.assertEqual(
+            [t for t in ("a {{ b", "c {% d", "e") if any(tag in t for tag in LIQUID_TAGS)],
+            ["a {{ b", "c {% d"],
+        )
         self.assertEqual(
             relative_link_targets("see [x](../a.md) and [y](#z) and [w](https://example.org)"),
             ["../a.md"],
