@@ -50,6 +50,7 @@ API_VERSION_HEADER = "2022-11-28"
 MAX_DESCRIPTION = 350
 MAX_TOPICS = 20
 TOPIC_PATTERN = re.compile(r"^[a-z0-9][a-z0-9-]{0,49}$")
+REPO_PATTERN = re.compile(r"^[A-Za-z0-9._-]+/[A-Za-z0-9._-]+$")
 
 USAGE = """usage: github_repo_metadata.py --repo OWNER/REPO [--write] [--file PATH]
 
@@ -90,8 +91,15 @@ def parse_args(argv):
     parser.add_argument("--file", dest="file", default=None, metavar="PATH")
     parser.add_argument("-h", "--help", action="help", default=argparse.SUPPRESS)
     options = parser.parse_args(argv)
-    if not options.repo.strip():
+    repo = options.repo.strip()
+    if not repo:
         raise ToolError("--repo needs OWNER/REPO")
+    if not REPO_PATTERN.match(repo):
+        raise ToolError(
+            "--repo must be OWNER/REPO (letters, digits, dot, dash or "
+            f"underscore only): {repo!r}"
+        )
+    options.repo = repo
     return options
 
 
@@ -252,6 +260,9 @@ def main(argv, client=None):
         options = parse_args(argv)
     except SystemExit as exc:
         return exc.code if exc.code is not None else 0
+    except ToolError as exc:
+        sys.stderr.write(f"github_repo_metadata: {exc}\n")
+        return 2
     if client is None:
         token = os.environ.get("GITHUB_TOKEN")
         if options.write and not token:

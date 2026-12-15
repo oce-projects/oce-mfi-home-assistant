@@ -194,6 +194,28 @@ class InvalidMetadataTest(unittest.TestCase):
         self.assertIn("duplicate topic", err)
 
 
+class RepoFormatTest(unittest.TestCase):
+    """An invalid --repo value stops the tool with exit code 2 before any network call."""
+
+    def test_repo_without_slash_is_rejected(self):
+        client = FakeClient()
+        code, out, err = run_main(
+            ["--repo", "notarepo", "--file", str(METADATA_FILE)], client
+        )
+        self.assertEqual(code, 2)
+        self.assertEqual(client.calls, [])
+        self.assertIn("--repo", err)
+
+    def test_repo_with_path_traversal_is_rejected(self):
+        client = FakeClient()
+        code, out, err = run_main(
+            ["--repo", "../../other-endpoint", "--file", str(METADATA_FILE)], client
+        )
+        self.assertEqual(code, 2)
+        self.assertEqual(client.calls, [])
+        self.assertIn("--repo", err)
+
+
 class TokenTest(unittest.TestCase):
     """The token is never printed, and --write needs it."""
 
