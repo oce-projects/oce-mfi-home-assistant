@@ -2,6 +2,11 @@
 
 All notable changes to this repository. Each add-on has its own CHANGELOG.md.
 
+## 0.61.4 - 2026-12-15
+
+- The entries of the root changelog from version 0.49.0 to 0.57.0 are now in English, like the rest of the repository.
+- A new offline test checks that the repository text stays in English; only the Italian language catalogues are allowed.
+
 ## 0.61.3 - 2026-12-08
 
 - The entries of the root changelog for the latest versions are now in English, like the rest of the repository.
