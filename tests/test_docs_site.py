@@ -26,7 +26,8 @@ def repository_yaml_url() -> str:
     """Return the 'url:' value of repository.yaml."""
     text = (ROOT / "repository.yaml").read_text(encoding="utf-8")
     match = URL_LINE.search(text)
-    assert match is not None, "no url: line in repository.yaml"
+    if match is None:
+        raise RuntimeError("no url: line in repository.yaml")
     return match.group(1)
 
 
@@ -68,6 +69,20 @@ def relative_link_targets(text: str) -> list[str]:
     return targets
 
 
+def excluded_paths_from_config() -> set[str]:
+    """Return the paths of the exclude: list of docs/_config.yml, without a trailing slash."""
+    text = (DOCS / "_config.yml").read_text(encoding="utf-8")
+    parts = text.split("\nexclude:\n", 1)
+    if len(parts) < 2:
+        raise RuntimeError("no exclude: list in docs/_config.yml")
+    paths = set()
+    for line in parts[1].splitlines():
+        if not line.startswith("  - "):
+            break
+        paths.add(line[4:].strip().rstrip("/"))
+    return paths
+
+
 class TestDocsConfig(unittest.TestCase):
     def test_config_theme_and_baseurl(self):
         text = (DOCS / "_config.yml").read_text(encoding="utf-8")
@@ -98,19 +113,31 @@ class TestDocsPages(unittest.TestCase):
     def test_site_page_links_exist(self):
         # Link checks apply only to the eight site pages: the existing
         # docs/ files must not be changed, so their links are not checked.
+        excluded = excluded_paths_from_config()
         for name in SITE_PAGES:
             text = (DOCS / name).read_text(encoding="utf-8")
             for target in relative_link_targets(text):
                 with self.subTest(page=name, target=target):
                     self.assertNotIn("..", target)
                     self.assertTrue((DOCS / target).is_file(), f"{name}: {target}")
+                    for entry in sorted(excluded):
+                        self.assertFalse(
+                            target == entry or target.startswith(entry + "/"),
+                            f"{name}: {target} is excluded from the published site",
+                        )
+
+    def test_excluded_lists_match_the_config(self):
+        self.assertEqual(EXCLUDED_DOCS_FILES | EXCLUDED_DOCS_DIRS, excluded_paths_from_config())
 
     def test_mfi_server_options_exist_in_addon_config(self):
         # Every option named in the Options table of docs/mfi-server.md must be
         # a real key of the mfi-server add-on options, so a renamed option is
         # caught instead of leaving wrong documentation.
         config = (ROOT / "mfi-server" / "config.yaml").read_text(encoding="utf-8")
-        section = config.split("\noptions:\n", 1)[1].split("\nschema:\n", 1)[0]
+        parts = config.split("\noptions:\n", 1)
+        if len(parts) < 2:
+            self.fail("no options: section in mfi-server/config.yaml")
+        section = parts[1].split("\nschema:\n", 1)[0]
         options = set(re.findall(r"(?m)^  ([a-z_]+):", section))
         self.assertTrue(options, "no option keys found in mfi-server/config.yaml")
         doc = (DOCS / "mfi-server.md").read_text(encoding="utf-8")

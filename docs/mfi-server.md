@@ -23,9 +23,11 @@ mFi Server is our own server, written in pure Python, that speaks the mFi device
 | `device_ssh_password` | Administrator password of the old controller, used to re-point devices. Never shown in the API or in the logs. |
 | `allow_webshell` | Risky function, **off by default**: web shell to an adopted mPort Serial. |
 
+This table lists the most used options only. The full list, including the risky functions that are off by default, is in [mfi-server/DOCS.md](https://github.com/oce-projects/oce-mfi-home-assistant/blob/main/mfi-server/DOCS.md#options).
+
 ## Import the keys from a controller backup
 
-Send the controller backup (`.unf` file) from the web page, or run from the command line:
+Send the controller backup (`.unf` file) from the web page, or run the command below from the folder that contains the `mfi_server` package (source: [mfi-server/DOCS.md](https://github.com/oce-projects/oce-mfi-home-assistant/blob/main/mfi-server/DOCS.md#import-the-keys-from-a-controller-backup)):
 
 ```
 python3 -m mfi_server import-backup FILE --data DIR
